@@ -27,7 +27,28 @@ namespace SmartAcademyManagementSystem
 
                 string input = Console.ReadLine();
 
-            Console.WriteLine("Welcome to Smart Academy Management System!");
+                switch (input)
+                {
+                    case "1":
+                        //e therrasim metoden qe shfaq courses psh ShowCourses();
+                        break;
+                    case "2":
+                        //e therrasim metoden CreateAccount();
+                        break;
+                    case "3":
+                        //e therrasim metoden Login();
+                        break;
+                    case "4":
+                        running = false;
+                        Console.WriteLine("Exiting application");
+                        break;
+                    default:
+                        Console.WriteLine("Invalid option. Press any key to try again.");
+                        Console.ReadKey();
+                        break;
+                }
+
+            }
         }
 
 
