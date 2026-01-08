@@ -10,8 +10,9 @@ namespace SmartAcademyManagementSystem
     {
         static void Main(string[] args)
         {
-
+            Console.WriteLine("-------------------------------------------");
             Console.WriteLine("Welcome to Smart Academy Management System!");
+            Console.WriteLine("-------------------------------------------");
         }
     }
 }
