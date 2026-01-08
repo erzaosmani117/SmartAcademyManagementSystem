@@ -11,7 +11,9 @@ namespace SmartAcademyManagementSystem
         static void Main(string[] args)
         {
 
-            Console.WriteLine("Welcome to Smart Academy Management System!");
+          
         }
+
+
     }
 }
