@@ -27,7 +27,6 @@ namespace SmartAcademyManagementSystem
             Role = role;
             IsActive = true;
         }
-    
 
     public virtual void ShowMenu()
         {
