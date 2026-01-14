@@ -12,7 +12,9 @@ static class EnrollmentService
     public static void Enroll(Student student)
     {
         Console.Clear();
-        Console.WriteLine("===== ENROLL IN COURSE =====");
+        Console.WriteLine("┌──────────────────────────────────┐");
+        Console.WriteLine("│         ENROLL IN COURSE         │");
+        Console.WriteLine("└──────────────────────────────────┘");
 
         CourseService.ShowAllCourses();
 

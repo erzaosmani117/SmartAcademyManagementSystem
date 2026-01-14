@@ -10,11 +10,19 @@ namespace SmartAcademyManagementSystem
     {
         public static string ChoosePaymentMethod(decimal amount)
         {
-            Console.WriteLine($"Amount: {amount}€");
-            Console.WriteLine("1. Credit Card");
-            Console.WriteLine("2. Cash");
-            Console.WriteLine("0. Cancel");
-
+            Console.WriteLine("╔════════════════════════════╗");
+            Console.WriteLine("║       💳 PAYMENT MENU      ║");
+            Console.WriteLine("╚════════════════════════════╝");
+            Console.WriteLine();
+            Console.WriteLine($"Amount to pay: {amount}€");
+            Console.WriteLine();
+            Console.WriteLine("┌──────────────────────────┐");
+            Console.WriteLine("│  ► 1. 💳 Credit Card     │");
+            Console.WriteLine("│    2. 💵 Cash            │");
+            Console.WriteLine("│    0. ❌ Cancel          │");
+            Console.WriteLine("└──────────────────────────┘");
+            Console.WriteLine();
+            Console.Write("➜ Choose option: ");
             string choice = Console.ReadLine();
             string paymentMethod;
 

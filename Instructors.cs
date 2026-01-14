@@ -44,12 +44,18 @@ namespace SmartAcademyManagementSystem
             while (loggedIn)
             {
                 Console.Clear();
-                Console.WriteLine("===== INSTRUCTOR MENU =====");
-                Console.WriteLine("1. Create Assessment");
-                Console.WriteLine("2. View Enrollments");
-                Console.WriteLine("3. Grade Students");
-                Console.WriteLine("4. Logout");
-                Console.Write("Choose option: ");
+                Console.WriteLine("╔════════════════════════════════╗");
+                Console.WriteLine("║     🧑‍🏫 INSTRUCTOR MENU         ║");
+                Console.WriteLine("╚════════════════════════════════╝");
+                Console.WriteLine();
+                Console.WriteLine("┌──────────────────────────────┐");
+                Console.WriteLine("│  ► 1. 📝 Create Assessment   │");
+                Console.WriteLine("│    2. 👥 View Enrollments    │");
+                Console.WriteLine("│    3. 📊 Grade Students      │");
+                Console.WriteLine("│    4. 🚪 Logout              │");
+                Console.WriteLine("└──────────────────────────────┘");
+                Console.WriteLine();
+                Console.Write("➜ Choose option: ");
 
                 string choice = Console.ReadLine();
                 switch (choice)
@@ -78,7 +84,9 @@ namespace SmartAcademyManagementSystem
         public void CreateAssessment()
         {
             Console.Clear();
-            Console.WriteLine("===== CREATE ASSESSMENT =====");
+            Console.WriteLine("╔════════════════════════════════╗");
+            Console.WriteLine("║     📝 CREATE ASSESSMENT       ║");
+            Console.WriteLine("╚════════════════════════════════╝");
 
             // Show all courses
             CourseService.ShowAllCourses();
@@ -116,7 +124,9 @@ namespace SmartAcademyManagementSystem
         public void GradeStudents()
         {
             Console.Clear();
-            Console.WriteLine("===== GRADE STUDENTS =====");
+            Console.WriteLine("╔════════════════════════════════╗");
+            Console.WriteLine("║        📊GRADE STUDENTS        ║");
+            Console.WriteLine("╚════════════════════════════════╝");
 
             // Show all courses
             CourseService.ShowAllCourses();
@@ -186,7 +196,10 @@ namespace SmartAcademyManagementSystem
         public void ViewEnrollments()
         {
             Console.Clear();
-            Console.WriteLine("===== VIEW ENROLLMENTS =====");
+            Console.WriteLine("╔════════════════════════════════╗");
+            Console.WriteLine("║       👥 VIEW ENROLLMENTS      ║");
+            Console.WriteLine("╚════════════════════════════════╝");
+
 
             // Show all courses
             CourseService.ShowAllCourses();

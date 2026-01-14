@@ -45,13 +45,20 @@ namespace SmartAcademyManagementSystem
             while (loggedIn)
             {
                 Console.Clear();
-                Console.WriteLine("===== STUDENT MENU =====");
-                Console.WriteLine("1. Enroll in Course");
-                Console.WriteLine("2. View My Courses");
-                Console.WriteLine("3. See Assessments / Take Assessment");
-                Console.WriteLine("4. View Grades");
-                Console.WriteLine("5. Logout");
-                Console.Write("Choose option: ");
+                Console.WriteLine("╔════════════════════════════════════╗");
+                Console.WriteLine("║        🎓 STUDENT DASHBOARD        ║");
+                Console.WriteLine("╚════════════════════════════════════╝");
+
+                Console.WriteLine();
+                Console.WriteLine("┌──────────────────────────────────┐");
+                Console.WriteLine("│    1. 📚 Enroll in Course        │");
+                Console.WriteLine("│    2. 👀 View My Courses         │");
+                Console.WriteLine("│    3. 📝 Assessments             │");
+                Console.WriteLine("│    4. 📊 View Grades             │");
+                Console.WriteLine("│    5. 🚪 Logout                  │");
+                Console.WriteLine("└──────────────────────────────────┘");
+                Console.WriteLine();
+                Console.Write("➜ Choose option: ");
 
                 string choice = Console.ReadLine();
 
@@ -83,7 +90,9 @@ namespace SmartAcademyManagementSystem
         private void ShowMyCourses()
         {
             Console.Clear();
-            Console.WriteLine("===== MY COURSES =====");
+            Console.WriteLine("┌──────────────────────────────────┐");
+            Console.WriteLine("│           MY COURSES             │");
+            Console.WriteLine("└──────────────────────────────────┘");
             if (Enrollments.Count == 0)
             {
                 Console.WriteLine("You are not enrolled in any courses.");
@@ -101,7 +110,9 @@ namespace SmartAcademyManagementSystem
         public void SeeAssessments()
         {
             Console.Clear();
-            Console.WriteLine("===== MY ASSESSMENTS =====");
+            Console.WriteLine("┌──────────────────────────────────┐");
+            Console.WriteLine("│         MY ASSESSMENTS           │");
+            Console.WriteLine("└──────────────────────────────────┘");
 
             // Check if the student has enrollments
             if (Enrollments.Count == 0)
@@ -164,7 +175,9 @@ namespace SmartAcademyManagementSystem
         public void ShowGrades()
         {
             Console.Clear();
-            Console.WriteLine("===== MY GRADES =====");
+            Console.WriteLine("┌──────────────────────────────────┐");
+            Console.WriteLine("│            MY GRADES             │");
+            Console.WriteLine("└──────────────────────────────────┘");
 
             bool anyGrades = false;
 

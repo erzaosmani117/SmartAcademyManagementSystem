@@ -18,15 +18,17 @@ namespace SmartAcademyManagementSystem
             Console.Clear();
             while (running)
             {
-                Console.WriteLine("╔═══════════════════════════════════╗");
-                Console.WriteLine("║  SMART ACADEMY MANAGEMENT SYSTEM  ║");
-                Console.WriteLine("╠═══════════════════════════════════╣");
-                Console.WriteLine("║ 1. About Academy (View Courses)   ║");
-                Console.WriteLine("║ 2. Create Account                 ║");
-                Console.WriteLine("║ 3. Login                          ║");
-                Console.WriteLine("║ 4. Exit                           ║");
-                Console.WriteLine("╚═══════════════════════════════════╝");
-                Console.Write("Choose an option: ");
+                Console.WriteLine("╔════════════════════════════════════════════╗");
+                Console.WriteLine("║        🏛️ SMART ACADEMY SYSTEM             ║");
+                Console.WriteLine("║      Management & Learning Platform        ║");
+                Console.WriteLine("╠════════════════════════════════════════════╣");
+                Console.WriteLine("║    1. 📚 About Academy (View Courses)      ║");
+                Console.WriteLine("║    2. ✨ Create Account                    ║");
+                Console.WriteLine("║    3. 🔐 Login                             ║");
+                Console.WriteLine("║    4. 🚪 Exit                              ║");
+                Console.WriteLine("╚════════════════════════════════════════════╝");
+                Console.WriteLine();
+                Console.Write("➜ Choose an option: ");
 
                 string input = Console.ReadLine();
 
@@ -181,7 +183,9 @@ namespace SmartAcademyManagementSystem
         static void Login()
         {
             Console.Clear();
-            Console.WriteLine("===== LOGIN =====");
+            Console.WriteLine("╔═══════════════════════════════╗");
+            Console.WriteLine("║           🔐LOGIN            ║");
+            Console.WriteLine("╚═══════════════════════════════╝");
 
             Console.Write("Email: ");
             string email = Console.ReadLine();

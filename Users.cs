@@ -30,9 +30,17 @@ namespace SmartAcademyManagementSystem
 
     public virtual void ShowMenu()
         {
-            Console.WriteLine("===== USER MENU =====");
-            Console.WriteLine("1. View Profile");
-            Console.WriteLine("2. Logout");
+            Console.WriteLine("╔════════════════════════════╗");
+            Console.WriteLine("║        👤 USER MENU        ║");
+            Console.WriteLine("╚════════════════════════════╝");
+            Console.ResetColor();
+
+            Console.WriteLine();
+            Console.WriteLine("┌──────────────────────────┐");
+            Console.WriteLine("│  ► 1. 👁️ View Profile    │");
+            Console.WriteLine("│    2. 🚪 Logout          │");
+            Console.WriteLine("└──────────────────────────┘");
+            Console.WriteLine();
         }
     }
 }
