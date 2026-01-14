@@ -30,7 +30,7 @@ namespace SmartAcademyManagementSystem
                 switch (input)
                 {
                     case "1":
-                        //e therrasim metoden qe shfaq courses psh ShowCourses();
+                        ShowCourses();
                         break;
                     case "2":
                         //e therrasim metoden CreateAccount();
@@ -49,8 +49,47 @@ namespace SmartAcademyManagementSystem
                 }
 
             }
+            
         }
+
+        static void ShowCourses()
+        {
+            Console.WriteLine("===================================");
+            Console.WriteLine("         AVAILABLE COURSES         ");
+            Console.WriteLine("===================================");  
+
+            List <string> courses=new List<string>()
+
+            {
+                "1. C# Programming",
+                "2. Web Development",
+                "3. Data Science",
+                "4. Mobile App Development",
+                "5. Cloud Computing"
+            };
+
+            foreach(var course in courses)
+            {
+                Console.WriteLine(course);
+            }   
+            Console.WriteLine("===================================");
+            Console.WriteLine("0. Back to Main Menu");
+            Console.Write("Choose a course to see details or 0 to go back: ");
+
+            string choice = Console.ReadLine();
+
+            if (choice != "0")
+            {
+                // TODO: Call CourseService.ShowCourseDetails(courseId)
+                Console.WriteLine($"Showing details for course {choice}...");
+                Console.WriteLine("Press any key to return.");
+                Console.ReadKey();
+            }
+        }
+       
 
 
     }
-}
+
+    }
+
