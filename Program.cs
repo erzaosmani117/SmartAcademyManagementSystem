@@ -94,7 +94,6 @@ namespace SmartAcademyManagementSystem
                     break;
             }
         }
-
         static void CreateStudent(string firstName, string lastName, string email, string password)
         {
             Console.Write("Address: ");
