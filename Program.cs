@@ -8,13 +8,14 @@ namespace SmartAcademyManagementSystem
 {
     class Program
     {
+        static List<Users> users = new List<Users>();
+        static int nextUserId = 1;
         static void Main(string[] args)
         {
             bool running = true;
 
             while (running)
             {
-
                 Console.WriteLine("===================================");
                 Console.WriteLine("  SMART ACADEMY MANAGEMENT SYSTEM  ");
                 Console.WriteLine("===================================");
@@ -35,7 +36,6 @@ namespace SmartAcademyManagementSystem
                     case "2":
                         CreateAccount();
                         break;
-                        break;
                     case "3":
                         //e therrasim metoden Login();
                         break;
@@ -48,9 +48,7 @@ namespace SmartAcademyManagementSystem
                         Console.ReadKey();
                         break;
                 }
-
-            }
-            
+            } 
         }
         static void CreateAccount()
         {
@@ -96,6 +94,7 @@ namespace SmartAcademyManagementSystem
                     break;
             }
         }
+
         static void CreateStudent(string firstName, string lastName, string email, string password)
         {
             Console.Write("Address: ");
@@ -104,16 +103,24 @@ namespace SmartAcademyManagementSystem
             Console.Write("Birth date (yyyy-mm-dd): ");
             DateTime birthDate = DateTime.Parse(Console.ReadLine());
 
-            Console.Write("Enrollment date (yyyy-mm-dd): ");
-            DateTime enrollmentDate = DateTime.Parse(Console.ReadLine());
+            DateTime enrollmentDate = DateTime.Now;
 
-            // 1️⃣ Insert into Users table (role = student)
-            // 2️⃣ Get generated user_id
-            // 3️⃣ Insert into Students table
+            Student student = new Student(
+                nextUserId++,
+                firstName,
+                lastName,
+                email,
+                password,
+                address,
+                birthDate,
+                enrollmentDate
+            );
 
-            Console.WriteLine("Student account created successfully!");
+            users.Add(student);
+
+            Console.WriteLine($"Student account created successfully! ID: {student.UserId}");
+            Console.ReadKey();
         }
-
 
         static void CreateInstructor(string firstName, string lastName, string email, string password)
         {

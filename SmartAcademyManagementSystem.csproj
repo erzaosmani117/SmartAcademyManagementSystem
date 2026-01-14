@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Admin.cs" />
     <Compile Include="Assessments.cs" />
     <Compile Include="Attendance.cs" />
     <Compile Include="Classes.cs" />

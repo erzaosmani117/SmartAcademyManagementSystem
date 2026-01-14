@@ -7,25 +7,34 @@ using System.Threading.Tasks;
 
 namespace SmartAcademyManagementSystem
 {
-    class Users
+    abstract class Users
     {
-        public int UserId { get; set; }
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
-        public string Email { get; set; }
-        public string Password;
+        public int UserId { get; private set; }
+        public string FirstName { get; protected set; }
+        public string LastName { get; protected set; }
+        public string Email { get; protected set; }
+        public string Password { get; protected set; }
         public string Role { get; protected set; }
-        public bool IsActive { get; set; }
+        public bool IsActive { get; protected set; }
 
-        public Users(int userId, string firstName, string lastName, string email, string password)
+        protected Users(int userId, string firstName, string lastName, string email, string password, string role)
         {
             UserId = userId;
             FirstName = firstName;
             LastName = lastName;
             Email = email;
-            this.Password = password;
-            Role = "user";// can be overridden by derived class
+            Password = password;
+            Role = role;
             IsActive = true;
+        }
+    
+
+    public virtual void ShowMenu()
+        {
+            Console.WriteLine("===== USER MENU =====");
+            Console.WriteLine("1. View Profile");
+            Console.WriteLine("2. Logout");
         }
     }
 }
+
