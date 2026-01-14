@@ -33,7 +33,8 @@ namespace SmartAcademyManagementSystem
                         //e therrasim metoden qe shfaq courses psh ShowCourses();
                         break;
                     case "2":
-                        //e therrasim metoden CreateAccount();
+                        CreateAccount();
+                        break;
                         break;
                     case "3":
                         //e therrasim metoden Login();
@@ -49,6 +50,94 @@ namespace SmartAcademyManagementSystem
                 }
 
             }
+        }
+        static void CreateAccount()
+        {
+            Console.Clear();
+            Console.WriteLine("===== CREATE ACCOUNT =====");
+
+            Console.WriteLine("Choose account type:");
+            Console.WriteLine("1. Student");
+            Console.WriteLine("2. Instructor");
+            Console.WriteLine("3. Admin");
+            Console.Write("Your choice: ");
+
+            string roleChoice = Console.ReadLine();
+
+            Console.Write("First Name: ");
+            string firstName = Console.ReadLine();
+
+            Console.Write("Last Name: ");
+            string lastName = Console.ReadLine();
+
+            Console.Write("Email: ");
+            string email = Console.ReadLine();
+
+            Console.Write("Password: ");
+            string password = Console.ReadLine();
+
+            switch (roleChoice)
+            {
+                case "1":
+                    CreateStudent(firstName, lastName, email, password);
+                    break;
+
+                case "2":
+                    CreateInstructor(firstName, lastName, email, password);
+                    break;
+
+                case "3":
+                    CreateAdmin(firstName, lastName, email, password);
+                    break;
+
+                default:
+                    Console.WriteLine("Invalid role selection.");
+                    break;
+            }
+        }
+        static void CreateStudent(string firstName, string lastName, string email, string password)
+        {
+            Console.Write("Address: ");
+            string address = Console.ReadLine();
+
+            Console.Write("Birth date (yyyy-mm-dd): ");
+            DateTime birthDate = DateTime.Parse(Console.ReadLine());
+
+            Console.Write("Enrollment date (yyyy-mm-dd): ");
+            DateTime enrollmentDate = DateTime.Parse(Console.ReadLine());
+
+            // 1️⃣ Insert into Users table (role = student)
+            // 2️⃣ Get generated user_id
+            // 3️⃣ Insert into Students table
+
+            Console.WriteLine("Student account created successfully!");
+        }
+
+
+        static void CreateInstructor(string firstName, string lastName, string email, string password)
+        {
+            Console.Write("Address: ");
+            string address = Console.ReadLine();
+
+            Console.Write("Hire date (yyyy-mm-dd): ");
+            DateTime hireDate = DateTime.Parse(Console.ReadLine());
+
+            Console.Write("Specialization: ");
+            string specialization = Console.ReadLine();
+
+            Console.Write("Salary: ");
+            decimal salary = decimal.Parse(Console.ReadLine());
+
+            Console.WriteLine("Instructor account created successfully!");
+        }
+
+        static void CreateAdmin(string firstName, string lastName, string email, string password)
+        {
+            Console.WriteLine("Creating admin account...");
+
+            // Only insert into Users table with role = admin
+
+            Console.WriteLine("Admin account created successfully!");
         }
 
 
