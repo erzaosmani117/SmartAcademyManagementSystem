@@ -15,7 +15,7 @@ namespace SmartAcademyManagementSystem
             Console.OutputEncoding = Encoding.UTF8;
 
             bool running = true;
-
+            Console.Clear();
             while (running)
             {
                 Console.WriteLine("╔═══════════════════════════════════╗");
@@ -78,6 +78,12 @@ namespace SmartAcademyManagementSystem
 
             Console.Write("Email: ");
             string email = Console.ReadLine();
+            if (users.Any(u => u.Email == email))
+            {
+                Console.WriteLine("Email already exists. Try logging in.");
+                Console.ReadKey();
+                return;
+            }
 
             Console.Write("Password: ");
             string password = Console.ReadLine();
