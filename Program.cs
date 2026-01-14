@@ -37,7 +37,7 @@ namespace SmartAcademyManagementSystem
                         CreateAccount();
                         break;
                     case "3":
-                        //e therrasim metoden Login();
+                        Login();
                         break;
                     case "4":
                         running = false;
@@ -94,6 +94,7 @@ namespace SmartAcademyManagementSystem
                     break;
             }
         }
+
         static void CreateStudent(string firstName, string lastName, string email, string password)
         {
             Console.Write("Address: ");
@@ -147,40 +148,46 @@ namespace SmartAcademyManagementSystem
             Console.WriteLine("Admin account created successfully!");
         }
 
-        static void ShowCourses()
+        static void Login()
         {
-            Console.WriteLine("===================================");
-            Console.WriteLine("         AVAILABLE COURSES         ");
-            Console.WriteLine("===================================");  
+            Console.Clear();
+            Console.WriteLine("===== LOGIN =====");
 
-            List <string> courses=new List<string>()
+            Console.Write("Email: ");
+            string email = Console.ReadLine();
 
+            Console.Write("Password: ");
+            string password = Console.ReadLine();
+
+            Users loggedInUser = null;
+
+            // search user
+            foreach (var user in users)
             {
-                "1. C# Programming",
-                "2. Web Development",
-                "3. Data Science",
-                "4. Mobile App Development",
-                "5. Cloud Computing"
-            };
-
-            foreach(var course in courses)
-            {
-                Console.WriteLine(course);
-            }   
-            Console.WriteLine("===================================");
-            Console.WriteLine("0. Back to Main Menu");
-            Console.Write("Choose a course to see details or 0 to go back: ");
-
-            string choice = Console.ReadLine();
-
-            if (choice != "0")
-            {
-                // TODO: Call CourseService.ShowCourseDetails(courseId)
-                Console.WriteLine($"Showing details for course {choice}...");
-                Console.WriteLine("Press any key to return.");
-                Console.ReadKey();
+                if (user.Email == email && user.Password == password)
+                {
+                    loggedInUser = user;
+                    break;
+                }
             }
+
+            if (loggedInUser == null)
+            {
+                Console.WriteLine("Invalid email or password.");
+                Console.WriteLine("Press any key to return to main menu.");
+                Console.ReadKey();
+                return;
+            }
+
+            // SUCCESS
+            Console.WriteLine($"Welcome {loggedInUser.FirstName}!");
+            Console.ReadKey();
+
+            // POLYMORPHISM HAPPENS HERE
+            loggedInUser.ShowMenu();
         }
+ 
+
     }
 
     }

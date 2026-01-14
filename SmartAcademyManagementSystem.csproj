@@ -48,6 +48,7 @@
     <Compile Include="Attendance.cs" />
     <Compile Include="Classes.cs" />
     <Compile Include="Courses.cs" />
+    <Compile Include="CourseService.cs" />
     <Compile Include="Enrollments.cs" />
     <Compile Include="Grades.cs" />
     <Compile Include="Instructors.cs" />

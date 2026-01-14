@@ -8,5 +8,20 @@ namespace SmartAcademyManagementSystem
 {
     class Courses
     {
+        public int CourseId { get; private set; }
+        public string Title { get; private set; }
+        public decimal Price { get; private set; }
+
+        public Courses(int id, string title, decimal price)
+        {
+            CourseId = id;
+            Title = title;
+            Price = price;
+        }
+
+        public void ShowDetails()
+        {
+            Console.WriteLine($"{CourseId}. {Title} - €{Price}");
+        }
     }
 }
