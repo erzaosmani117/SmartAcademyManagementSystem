@@ -115,8 +115,23 @@ namespace SmartAcademyManagementSystem
             Console.Write("Address: ");
             string address = Console.ReadLine();
 
-            Console.Write("Birth date (yyyy-mm-dd): ");
-            DateTime birthDate = DateTime.Parse(Console.ReadLine());
+            DateTime birthDate;
+
+            while (true)
+            {
+                Console.Write("Birth date (yyyy-mm-dd): ");
+                string input = Console.ReadLine();
+
+                try
+                {
+                    birthDate = DateTime.Parse(input);
+                    break;
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Invalid date format. Please use yyyy-mm-dd.");
+                }
+            }
 
             DateTime enrollmentDate = DateTime.Now;
 
@@ -142,8 +157,24 @@ namespace SmartAcademyManagementSystem
             Console.Write("Address: ");
             string address = Console.ReadLine();
 
-            Console.Write("Hire date (yyyy-mm-dd): ");
-            DateTime hireDate = DateTime.Parse(Console.ReadLine());
+
+            DateTime hireDate;
+
+            while (true)
+            {
+                Console.Write("Hire date (yyyy-mm-dd): ");
+                string input = Console.ReadLine();
+
+                try
+                {
+                    hireDate = DateTime.Parse(input);
+                    break; 
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine(" Invalid date format. Please use yyyy-mm-dd.");
+                }
+            }
 
             Console.Write("Specialization: ");
             string specialization = Console.ReadLine();
@@ -219,7 +250,7 @@ namespace SmartAcademyManagementSystem
 
             // POLYMORPHISM HAPPENS HERE
             loggedInUser.ShowMenu();
-        }
+        } 
  
 
     }
