@@ -14,11 +14,10 @@ namespace SmartAcademyManagementSystem
             string firstName,
             string lastName,
             string email,
-            string role,
             string password)
-            : base(id, firstName, lastName, email, password,role)
+            : base(id, firstName, lastName, email, password, "Admin")
         {
-            Role = "Admin";
+
         }
 
 
