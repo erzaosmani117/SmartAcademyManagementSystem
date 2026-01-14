@@ -62,7 +62,7 @@ namespace SmartAcademyManagementSystem
                          ViewEnrollments();  // Already planned
                         break;
                     case "3":
-                       GradeStudents(); // We'll implement next
+                        GradeStudents(); // We'll implement next
                         break;
                     case "4":
                         loggedIn = false;
