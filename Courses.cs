@@ -8,6 +8,7 @@ namespace SmartAcademyManagementSystem
 {
     class Courses
     {
+        //represent ONE course with id, title, and price
         public int CourseId { get; private set; }
         public string Title { get; private set; }
         public decimal Price { get; private set; }

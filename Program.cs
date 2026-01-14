@@ -23,7 +23,7 @@ namespace SmartAcademyManagementSystem
                 Console.WriteLine("2. Create Account");
                 Console.WriteLine("3. Login");
                 Console.WriteLine("4. Exit");
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("====================================");
                 Console.Write("Choose an option: ");
 
                 string input = Console.ReadLine();
@@ -31,7 +31,7 @@ namespace SmartAcademyManagementSystem
                 switch (input)
                 {
                     case "1":
-                        ShowCourses();
+                       // ShowCourses();
                         break;
                     case "2":
                         CreateAccount();
@@ -136,15 +136,34 @@ namespace SmartAcademyManagementSystem
             Console.Write("Salary: ");
             decimal salary = decimal.Parse(Console.ReadLine());
 
-            Console.WriteLine("Instructor account created successfully!");
+            Instructors instructor = new Instructors(
+                nextUserId++,
+                firstName,
+                lastName,
+                email,
+                password,
+                address,
+                hireDate,
+                specialization,
+                "instructor",
+                salary);
+            users.Add(instructor);
+
+            Console.WriteLine($"Instructor account created successfully!  ID: {instructor.UserId}");
         }
 
         static void CreateAdmin(string firstName, string lastName, string email, string password)
         {
             Console.WriteLine("Creating admin account...");
 
-            // Only insert into Users table with role = admin
-
+           Admin admin = new Admin(
+                nextUserId++,
+                firstName,
+                lastName,
+                email,
+                "admin",
+                password);
+            users.Add(admin);
             Console.WriteLine("Admin account created successfully!");
         }
 

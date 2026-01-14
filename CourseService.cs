@@ -20,6 +20,7 @@ namespace SmartAcademyManagementSystem
         public static void ShowAllCourses()
         {
             Console.WriteLine("===== AVAILABLE COURSES =====");
+            //access Courses by their instance - course
             foreach (var course in Courses)
                 course.ShowDetails();
         }
