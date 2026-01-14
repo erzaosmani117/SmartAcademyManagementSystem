@@ -152,7 +152,6 @@ namespace SmartAcademyManagementSystem
                 address,
                 hireDate,
                 specialization,
-                "instructor",
                 salary);
             users.Add(instructor);
 
@@ -168,7 +167,6 @@ namespace SmartAcademyManagementSystem
                 firstName,
                 lastName,
                 email,
-                "admin",
                 password);
             users.Add(admin);
             Console.WriteLine("Admin account created successfully!");
