@@ -8,22 +8,24 @@ namespace SmartAcademyManagementSystem
 {
     class Program
     {
-        static List<Users> users = new List<Users>();
+        public static List<Users> users = new List<Users>();
         static int nextUserId = 1;
         static void Main(string[] args)
         {
+            Console.OutputEncoding = Encoding.UTF8;
+
             bool running = true;
 
             while (running)
             {
-                Console.WriteLine("===================================");
-                Console.WriteLine("  SMART ACADEMY MANAGEMENT SYSTEM  ");
-                Console.WriteLine("===================================");
-                Console.WriteLine("1. About Academy (View Courses)");
-                Console.WriteLine("2. Create Account");
-                Console.WriteLine("3. Login");
-                Console.WriteLine("4. Exit");
-                Console.WriteLine("====================================");
+                Console.WriteLine("╔═══════════════════════════════════╗");
+                Console.WriteLine("║  SMART ACADEMY MANAGEMENT SYSTEM  ║");
+                Console.WriteLine("╠═══════════════════════════════════╣");
+                Console.WriteLine("║ 1. About Academy (View Courses)   ║");
+                Console.WriteLine("║ 2. Create Account                 ║");
+                Console.WriteLine("║ 3. Login                          ║");
+                Console.WriteLine("║ 4. Exit                           ║");
+                Console.WriteLine("╚═══════════════════════════════════╝");
                 Console.Write("Choose an option: ");
 
                 string input = Console.ReadLine();
@@ -31,7 +33,7 @@ namespace SmartAcademyManagementSystem
                 switch (input)
                 {
                     case "1":
-                       // ShowCourses();
+                       //ShowCourses();
                         break;
                     case "2":
                         CreateAccount();
@@ -53,14 +55,19 @@ namespace SmartAcademyManagementSystem
         static void CreateAccount()
         {
             Console.Clear();
-            Console.WriteLine("===== CREATE ACCOUNT =====");
-
-            Console.WriteLine("Choose account type:");
-            Console.WriteLine("1. Student");
-            Console.WriteLine("2. Instructor");
-            Console.WriteLine("3. Admin");
-            Console.Write("Your choice: ");
-
+            Console.WriteLine("╔═══════════════════════════════╗");
+            Console.WriteLine("║         CREATE ACCOUNT        ║");
+            Console.WriteLine("╚═══════════════════════════════╝");
+            Console.WriteLine();
+            Console.WriteLine("┌───────────────────────────────┐");
+            Console.WriteLine("│  Select account type:         │");
+            Console.WriteLine("│───────────────────────────────│");
+            Console.WriteLine("│      1. 🎓 Student            │");
+            Console.WriteLine("│      2. 🧑‍🏫 Instructor         │");
+            Console.WriteLine("│      3. 🛡️ Admin              │");
+            Console.WriteLine("└───────────────────────────────┘");
+            Console.WriteLine();
+            Console.Write("➜ Your choice: ");
             string roleChoice = Console.ReadLine();
 
             Console.Write("First Name: ");

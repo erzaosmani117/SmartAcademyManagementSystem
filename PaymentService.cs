@@ -12,8 +12,7 @@ namespace SmartAcademyManagementSystem
         {
             Console.WriteLine($"Amount: {amount}€");
             Console.WriteLine("1. Credit Card");
-            Console.WriteLine("2. PayPal");
-            Console.WriteLine("3. Cash");
+            Console.WriteLine("2. Cash");
             Console.WriteLine("0. Cancel");
 
             string choice = Console.ReadLine();
@@ -25,14 +24,10 @@ namespace SmartAcademyManagementSystem
                     paymentMethod = "Credit Card";
                     break;
                 case "2":
-                    paymentMethod = "PayPal";
-                    break;
-                case "3":
                     paymentMethod = "Cash";
                     break;
                 case "0":
-                    paymentMethod = "Cancelled";
-                    break;
+                    return null;
                 default:
                     paymentMethod = "Invalid choice";
                     break;
