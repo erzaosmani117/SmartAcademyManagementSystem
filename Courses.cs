@@ -19,7 +19,6 @@ namespace SmartAcademyManagementSystem
             Title = title;
             Price = price;
         }
-
         public void ShowDetails()
         {
             Console.WriteLine($"{CourseId}. {Title} - €{Price}");

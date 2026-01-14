@@ -8,7 +8,7 @@ namespace SmartAcademyManagementSystem
 {
     class Program
     {
-        static List<Users> users = new List<Users>();
+        public static List<Users> users = new List<Users>();
         static int nextUserId = 1;
         static void Main(string[] args)
         {
