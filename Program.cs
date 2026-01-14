@@ -33,7 +33,7 @@ namespace SmartAcademyManagementSystem
                 switch (input)
                 {
                     case "1":
-                       //ShowCourses();
+                        CourseService.ShowAllCourses();
                         break;
                     case "2":
                         CreateAccount();
