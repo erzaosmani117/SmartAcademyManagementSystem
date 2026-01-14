@@ -23,11 +23,10 @@ namespace SmartAcademyManagementSystem
             string address,
             DateTime hireDate,
             string specialization,
-            string role,
             decimal salary)
-            : base(id, firstName, lastName, email, password,role)
+            : base(id, firstName, lastName, email, password, "Instructor")
         {
-            Role = "Instructor";
+           
             Address = address;
             HireDate = hireDate;
             Specialization = specialization;

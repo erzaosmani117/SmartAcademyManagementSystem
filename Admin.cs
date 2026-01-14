@@ -90,7 +90,7 @@ namespace SmartAcademyManagementSystem
 
             if (users.Count == 0)
             {
-                Console.WriteLine("Users dies not exists");
+                Console.WriteLine("Users does not exists");
             }
             else
             {
