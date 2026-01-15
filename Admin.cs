@@ -26,11 +26,17 @@ namespace SmartAcademyManagementSystem
             while (loggedIn)
             {
                 Console.Clear();
-                Console.WriteLine("===== ADMIN MENU =====");
-                Console.WriteLine("1. Create Course");
-                Console.WriteLine("2. View All Users");
-                Console.WriteLine("3. Logout");
-                Console.Write("Choose option: ");
+                Console.WriteLine("╔════════════════════════════╗");
+                Console.WriteLine("║        🛡️ ADMIN MENU       ║");
+                Console.WriteLine("╚════════════════════════════╝");
+                Console.WriteLine();
+                Console.WriteLine("┌──────────────────────────┐");
+                Console.WriteLine("│  ► 1. ➕ Create Course   │");
+                Console.WriteLine("│    2. 👥 View All Users  │");
+                Console.WriteLine("│    3. 🚪 Logout          │");
+                Console.WriteLine("└──────────────────────────┘");
+                Console.WriteLine();
+                Console.Write("➜ Choose option: ");
 
                 string choice = Console.ReadLine();
                 switch (choice)
@@ -54,7 +60,10 @@ namespace SmartAcademyManagementSystem
         public void CreateCourse()
         {
             Console.Clear();
-            Console.WriteLine("===== CREATE NEW COURSE =====");
+            Console.WriteLine("╔════════════════════════════════╗");
+            Console.WriteLine("║       ➕ CREATE NEW COURSE     ║");
+            Console.WriteLine("╚════════════════════════════════╝");
+            Console.WriteLine();    
 
             Console.Write("Course Title: ");
             string title = Console.ReadLine();
@@ -82,11 +91,14 @@ namespace SmartAcademyManagementSystem
         public void ViewAllUsers(List<Users> users)
         {
             Console.Clear();
-            Console.WriteLine("===== ALL USERS =====");
+            Console.WriteLine("╔════════════════════════════╗");
+            Console.WriteLine("║        👥 ALL USERS        ║");
+            Console.WriteLine("╚════════════════════════════╝");
+            Console.WriteLine();
 
             if (users.Count == 0)
             {
-                Console.WriteLine("Users does not exists");
+                Console.WriteLine("User does not exist");
             }
             else
             {

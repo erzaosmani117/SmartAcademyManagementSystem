@@ -15,25 +15,27 @@ namespace SmartAcademyManagementSystem
             Console.OutputEncoding = Encoding.UTF8;
 
             bool running = true;
-
+            Console.Clear();
             while (running)
             {
-                Console.WriteLine("╔═══════════════════════════════════╗");
-                Console.WriteLine("║  SMART ACADEMY MANAGEMENT SYSTEM  ║");
-                Console.WriteLine("╠═══════════════════════════════════╣");
-                Console.WriteLine("║ 1. About Academy (View Courses)   ║");
-                Console.WriteLine("║ 2. Create Account                 ║");
-                Console.WriteLine("║ 3. Login                          ║");
-                Console.WriteLine("║ 4. Exit                           ║");
-                Console.WriteLine("╚═══════════════════════════════════╝");
-                Console.Write("Choose an option: ");
+                Console.WriteLine("╔════════════════════════════════════════════╗");
+                Console.WriteLine("║        🏛️ SMART ACADEMY SYSTEM             ║");
+                Console.WriteLine("║      Management & Learning Platform        ║");
+                Console.WriteLine("╠════════════════════════════════════════════╣");
+                Console.WriteLine("║    1. 📚 About Academy (View Courses)      ║");
+                Console.WriteLine("║    2. ✨ Create Account                    ║");
+                Console.WriteLine("║    3. 🔐 Login                             ║");
+                Console.WriteLine("║    4. 🚪 Exit                              ║");
+                Console.WriteLine("╚════════════════════════════════════════════╝");
+                Console.WriteLine();
+                Console.Write("➜ Choose an option: ");
 
                 string input = Console.ReadLine();
 
                 switch (input)
                 {
                     case "1":
-                       //ShowCourses();
+                        CourseService.ShowAllCourses();
                         break;
                     case "2":
                         CreateAccount();
@@ -78,6 +80,12 @@ namespace SmartAcademyManagementSystem
 
             Console.Write("Email: ");
             string email = Console.ReadLine();
+            if (users.Any(u => u.Email == email))
+            {
+                Console.WriteLine("Email already exists. Try logging in.");
+                Console.ReadKey();
+                return;
+            }
 
             Console.Write("Password: ");
             string password = Console.ReadLine();
@@ -107,8 +115,23 @@ namespace SmartAcademyManagementSystem
             Console.Write("Address: ");
             string address = Console.ReadLine();
 
-            Console.Write("Birth date (yyyy-mm-dd): ");
-            DateTime birthDate = DateTime.Parse(Console.ReadLine());
+            DateTime birthDate;
+
+            while (true)
+            {
+                Console.Write("Birth date (yyyy-mm-dd): ");
+                string input = Console.ReadLine();
+
+                try
+                {
+                    birthDate = DateTime.Parse(input);
+                    break;
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Invalid date format. Please use yyyy-mm-dd.");
+                }
+            }
 
             DateTime enrollmentDate = DateTime.Now;
 
@@ -134,8 +157,24 @@ namespace SmartAcademyManagementSystem
             Console.Write("Address: ");
             string address = Console.ReadLine();
 
-            Console.Write("Hire date (yyyy-mm-dd): ");
-            DateTime hireDate = DateTime.Parse(Console.ReadLine());
+
+            DateTime hireDate;
+
+            while (true)
+            {
+                Console.Write("Hire date (yyyy-mm-dd): ");
+                string input = Console.ReadLine();
+
+                try
+                {
+                    hireDate = DateTime.Parse(input);
+                    break; 
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine(" Invalid date format. Please use yyyy-mm-dd.");
+                }
+            }
 
             Console.Write("Specialization: ");
             string specialization = Console.ReadLine();
@@ -175,7 +214,9 @@ namespace SmartAcademyManagementSystem
         static void Login()
         {
             Console.Clear();
-            Console.WriteLine("===== LOGIN =====");
+            Console.WriteLine("╔═══════════════════════════════╗");
+            Console.WriteLine("║           🔐LOGIN            ║");
+            Console.WriteLine("╚═══════════════════════════════╝");
 
             Console.Write("Email: ");
             string email = Console.ReadLine();
@@ -209,7 +250,7 @@ namespace SmartAcademyManagementSystem
 
             // POLYMORPHISM HAPPENS HERE
             loggedInUser.ShowMenu();
-        }
+        } 
  
 
     }
