@@ -79,7 +79,6 @@ namespace SmartAcademyManagementSystem
                 }
             }
         }
-
         private void ShowMyCourses()
         {
             Console.Clear();

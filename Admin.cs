@@ -19,9 +19,6 @@ namespace SmartAcademyManagementSystem
         {
 
         }
-
-
-
         public override void ShowMenu()
         {
             bool loggedIn = true;
