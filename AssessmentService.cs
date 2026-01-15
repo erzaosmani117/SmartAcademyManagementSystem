@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SmartAcademyManagementSystem
 {
-   static class AssessmentService
+    static class AssessmentService
     {
         public static List<Assessments> Assessments = new List<Assessments>();
 
@@ -32,6 +29,5 @@ namespace SmartAcademyManagementSystem
         {
             return Assessments.FindAll(a => a.Course == course);
         }
-
     }
 }

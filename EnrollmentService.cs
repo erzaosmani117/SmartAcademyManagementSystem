@@ -1,14 +1,13 @@
-﻿using SmartAcademyManagementSystem;
+﻿using SmartAcademyManagementSystem.DataAccess;
+using SmartAcademyManagementSystem;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 static class EnrollmentService
 {
-    public static List<Enrollments> Enrollments = new List<Enrollments>();
+    public static List<Enrollments> AllEnrollments = new List<Enrollments>();
 
-    //student parameter represents the student who is enrolling in a course - we passed it in Student class with "this" keyword
     public static void Enroll(Student student)
     {
         Console.Clear();
@@ -16,11 +15,12 @@ static class EnrollmentService
         Console.WriteLine("│         ENROLL IN COURSE         │");
         Console.WriteLine("└──────────────────────────────────┘");
 
+        // Show available courses
         CourseService.ShowAllCourses();
 
         Console.Write("Select course ID: ");
-        if (!int.TryParse(Console.ReadLine(), out int courseId))
-            return;
+        int courseId;
+        if (!int.TryParse(Console.ReadLine(), out courseId)) return;
 
         Courses course = CourseService.GetCourseById(courseId);
         if (course == null)
@@ -30,7 +30,8 @@ static class EnrollmentService
             return;
         }
 
-        bool alreadyEnrolled = Enrollments.Any(e => e.Student == student && e.Course == course);
+        // Check if student is already enrolled
+        bool alreadyEnrolled = AllEnrollments.Any(e => e.Student == student && e.Course == course);
         if (alreadyEnrolled)
         {
             Console.WriteLine("Already enrolled in this course.");
@@ -38,19 +39,24 @@ static class EnrollmentService
             return;
         }
 
+        // Choose payment
         string paymentMethod = PaymentService.ChoosePaymentMethod(course.Price);
         if (paymentMethod == null) return;
 
+        // Create enrollment object
         Enrollments enrollment = new Enrollments(student, course, paymentMethod);
 
-        // Add to global list
-        Enrollments.Add(enrollment);
-
-        // Add to student's personal list
+        // Add to in-memory lists
+        AllEnrollments.Add(enrollment);
         student.Enrollments.Add(enrollment);
+
+        // Add to database
+        EnrollmentRepository repo = new EnrollmentRepository();
+        repo.AddEnrollment(student.UserId, course.CourseId);
 
         Console.WriteLine("Enrollment successful!");
         Console.ReadKey();
     }
+
 
 }

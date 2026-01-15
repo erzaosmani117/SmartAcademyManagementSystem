@@ -1,30 +1,25 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SmartAcademyManagementSystem
 {
     class Assessments
     {
-        public Courses Course { get; set; }      // The course this assessment belongs to
-        public string Title { get; set; }        // Name of the assessment
-        public int MaxScore { get; set; }        // Maximum possible score
-        public DateTime DueDate { get; set; }    // Optional: due date
+        public int AssessmentId { get; private set; }
+        public Courses Course { get; private set; }
+        public string Title { get; private set; }
+        public int MaxScore { get; private set; }
 
-        public Assessments(Courses course, string title, int maxScore, DateTime dueDate)
+        public Assessments(int id, Courses course, string title, int maxScore)
         {
+            AssessmentId = id;
             Course = course;
             Title = title;
             MaxScore = maxScore;
-            DueDate = dueDate;
         }
 
         public void ShowDetails()
         {
-            Console.WriteLine($"{Title} - Max Score: {MaxScore} - Course: {Course.Title} - Due: {DueDate.ToShortDateString()}");
+            Console.WriteLine($"{Title} (Max Score: {MaxScore})");
         }
-
     }
 }

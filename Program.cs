@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using SmartAcademyManagementSystem.DataAccess; // Make sure this namespace is correct
 
 namespace SmartAcademyManagementSystem
 {
@@ -10,14 +10,15 @@ namespace SmartAcademyManagementSystem
     {
         public static List<Users> users = new List<Users>();
         static int nextUserId = 1;
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
-
             bool running = true;
-            Console.Clear();
+
             while (running)
             {
+                Console.Clear();
                 Console.WriteLine("╔════════════════════════════════════════════╗");
                 Console.WriteLine("║        🏛️ SMART ACADEMY SYSTEM             ║");
                 Console.WriteLine("║      Management & Learning Platform        ║");
@@ -52,8 +53,9 @@ namespace SmartAcademyManagementSystem
                         Console.ReadKey();
                         break;
                 }
-            } 
+            }
         }
+
         static void CreateAccount()
         {
             Console.Clear();
@@ -80,6 +82,8 @@ namespace SmartAcademyManagementSystem
 
             Console.Write("Email: ");
             string email = Console.ReadLine();
+
+            // Check in-memory list for duplicates (optional)
             if (users.Any(u => u.Email == email))
             {
                 Console.WriteLine("Email already exists. Try logging in.");
@@ -106,6 +110,7 @@ namespace SmartAcademyManagementSystem
 
                 default:
                     Console.WriteLine("Invalid role selection.");
+                    Console.ReadKey();
                     break;
             }
         }
@@ -115,21 +120,17 @@ namespace SmartAcademyManagementSystem
             Console.Write("Address: ");
             string address = Console.ReadLine();
 
-            DateTime birthDate;
-
-            while (true)
+            // Allow empty birth date
+            DateTime? birthDate = null;
+            Console.Write("Birth date (yyyy-mm-dd) or leave empty: ");
+            string input = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(input))
             {
-                Console.Write("Birth date (yyyy-mm-dd): ");
-                string input = Console.ReadLine();
-
-                try
+                if (DateTime.TryParse(input, out DateTime parsedDate))
+                    birthDate = parsedDate;
+                else
                 {
-                    birthDate = DateTime.Parse(input);
-                    break;
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine("Invalid date format. Please use yyyy-mm-dd.");
+                    Console.WriteLine("Invalid date format. Birth date will be empty.");
                 }
             }
 
@@ -142,45 +143,44 @@ namespace SmartAcademyManagementSystem
                 email,
                 password,
                 address,
-                birthDate,
+                birthDate,       // nullable birth date
                 enrollmentDate
             );
 
-            users.Add(student);
+            users.Add(student); // optional in-memory storage
+
+            // Insert into database
+            UserRepository userRepo = new UserRepository();
+            userRepo.AddUser(student);
 
             Console.WriteLine($"Student account created successfully! ID: {student.UserId}");
             Console.ReadKey();
         }
+
 
         static void CreateInstructor(string firstName, string lastName, string email, string password)
         {
             Console.Write("Address: ");
             string address = Console.ReadLine();
 
-
             DateTime hireDate;
-
             while (true)
             {
                 Console.Write("Hire date (yyyy-mm-dd): ");
                 string input = Console.ReadLine();
-
-                try
-                {
-                    hireDate = DateTime.Parse(input);
-                    break; 
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine(" Invalid date format. Please use yyyy-mm-dd.");
-                }
+                if (DateTime.TryParse(input, out hireDate)) break;
+                Console.WriteLine("Invalid date format. Please use yyyy-mm-dd.");
             }
 
             Console.Write("Specialization: ");
             string specialization = Console.ReadLine();
 
             Console.Write("Salary: ");
-            decimal salary = decimal.Parse(Console.ReadLine());
+            decimal salary;
+            while (!decimal.TryParse(Console.ReadLine(), out salary))
+            {
+                Console.WriteLine("Invalid number. Enter a valid salary.");
+            }
 
             Instructors instructor = new Instructors(
                 nextUserId++,
@@ -191,24 +191,37 @@ namespace SmartAcademyManagementSystem
                 address,
                 hireDate,
                 specialization,
-                salary);
-            users.Add(instructor);
+                salary
+            );
 
-            Console.WriteLine($"Instructor account created successfully!  ID: {instructor.UserId}");
+            users.Add(instructor); // optional in-memory storage
+
+            // Insert into database
+            UserRepository userRepo = new UserRepository();
+            userRepo.AddUser(instructor);
+
+            Console.WriteLine($"Instructor account created successfully! ID: {instructor.UserId}");
+            Console.ReadKey();
         }
 
         static void CreateAdmin(string firstName, string lastName, string email, string password)
         {
-            Console.WriteLine("Creating admin account...");
-
-           Admin admin = new Admin(
+            Admin admin = new Admin(
                 nextUserId++,
                 firstName,
                 lastName,
                 email,
-                password);
-            users.Add(admin);
+                password
+            );
+
+            users.Add(admin); // optional in-memory storage
+
+            // Insert into database
+            UserRepository userRepo = new UserRepository();
+            userRepo.AddUser(admin);
+
             Console.WriteLine("Admin account created successfully!");
+            Console.ReadKey();
         }
 
         static void Login()
@@ -224,17 +237,9 @@ namespace SmartAcademyManagementSystem
             Console.Write("Password: ");
             string password = Console.ReadLine();
 
-            Users loggedInUser = null;
-
-            // search user
-            foreach (var user in users)
-            {
-                if (user.Email == email && user.Password == password)
-                {
-                    loggedInUser = user;
-                    break;
-                }
-            }
+            // Use the repository to get the user from DB
+            UserRepository userRepo = new UserRepository();
+            Users loggedInUser = userRepo.GetUserByEmailPassword(email, password);
 
             if (loggedInUser == null)
             {
@@ -250,10 +255,7 @@ namespace SmartAcademyManagementSystem
 
             // POLYMORPHISM HAPPENS HERE
             loggedInUser.ShowMenu();
-        } 
- 
+        }
 
     }
-
-    }
-
+}

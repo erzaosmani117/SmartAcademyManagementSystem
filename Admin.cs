@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SmartAcademyManagementSystem.DataAccess;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -9,16 +10,10 @@ namespace SmartAcademyManagementSystem
 {
     class Admin : Users
     {
-        public Admin(
-            int id,
-            string firstName,
-            string lastName,
-            string email,
-            string password)
-            : base(id, firstName, lastName, email, password, "Admin")
-        {
+  
+     public Admin(int id, string firstName, string lastName, string email, string password)
+        : base(id, firstName, lastName, email, password, "admin") { }
 
-        }
         public override void ShowMenu()
         {
             bool loggedIn = true;
@@ -45,7 +40,7 @@ namespace SmartAcademyManagementSystem
                         CreateCourse();
                         break;
                     case "2":
-                        ViewAllUsers(Program.users); // pass the main users list
+                        ViewAllUsers(); 
                         break;
                     case "3":
                         loggedIn = false;
@@ -63,7 +58,7 @@ namespace SmartAcademyManagementSystem
             Console.WriteLine("╔════════════════════════════════╗");
             Console.WriteLine("║       ➕ CREATE NEW COURSE     ║");
             Console.WriteLine("╚════════════════════════════════╝");
-            Console.WriteLine();    
+            Console.WriteLine();
 
             Console.Write("Course Title: ");
             string title = Console.ReadLine();
@@ -76,19 +71,16 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
-            // Generate ID automatically (max existing + 1)
-            int newId = 1;
-            if (CourseService.Courses.Count > 0)
-                newId = CourseService.Courses.Max(c => c.CourseId) + 1;
+            // Insert into DB
+            CourseRepository repo = new CourseRepository();
+            repo.AddCourse(title, price);
 
-            Courses newCourse = new Courses(newId, title, price);
-            CourseService.Courses.Add(newCourse);
-
-            Console.WriteLine($"Course '{title}' created successfully with ID {newId}!");
+            Console.WriteLine($"Course '{title}' created successfully!");
             Console.ReadKey();
         }
 
-        public void ViewAllUsers(List<Users> users)
+
+        public void ViewAllUsers()
         {
             Console.Clear();
             Console.WriteLine("╔════════════════════════════╗");
@@ -96,19 +88,26 @@ namespace SmartAcademyManagementSystem
             Console.WriteLine("╚════════════════════════════╝");
             Console.WriteLine();
 
-            if (users.Count == 0)
+            // 1️⃣ Get users from database
+            UserRepository userRepo = new UserRepository();
+            var usersFromDb = userRepo.GetAllUsers();
+
+            if (usersFromDb.Count == 0)
             {
-                Console.WriteLine("User does not exist");
+                Console.WriteLine("No users found in the system.");
             }
             else
             {
-                foreach(var user in users)
+                foreach (var user in usersFromDb)
                 {
-                    Console.WriteLine($"ID: {user.UserId}: FirstName: {user.FirstName} LastName: {user.LastName} - email: {user.Email}");
+                    string roleInfo = user.Role; // can also include "Student", "Instructor", "Admin"
+                    Console.WriteLine($"ID: {user.UserId} | Name: {user.FirstName} {user.LastName} | Email: {user.Email} | Role: {roleInfo}");
                 }
             }
-            Console.WriteLine("Press any key to continue...");
+
+            Console.WriteLine("\nPress any key to continue...");
             Console.ReadKey();
         }
+
     }
 }

@@ -6,22 +6,24 @@ namespace SmartAcademyManagementSystem
     class Student : Users
     {
         public string Address { get; set; }
-        public DateTime BirthDate { get; set; }
+        public DateTime? BirthDate { get; set; } // Nullable
         public DateTime EnrollmentDate { get; set; }
+        public string Status { get; set; } = "active"; // default
+
 
         // Stores Enrollment objects (Student-Course relationship + payment)
-        public List<Enrollments> Enrollments { get; set; } = new List<Enrollments>();
+        public List<Enrollments> Enrollments { get; private set; } = new List<Enrollments>();
 
         public Student(
-            int userId,
-            string firstName,
-            string lastName,
-            string email,
-            string password,
-            string address,
-            DateTime birthDate,
-            DateTime enrollmentDate
-        ) : base(userId, firstName, lastName, email, password, "student")
+        int userId,
+        string firstName,
+        string lastName,
+        string email,
+        string password,
+        string address,
+        DateTime? birthDate,
+        DateTime enrollmentDate
+    ) : base(userId, firstName, lastName, email, password, "student")
         {
             Address = address;
             BirthDate = birthDate;
@@ -29,7 +31,6 @@ namespace SmartAcademyManagementSystem
         }
         public void EnrollInCourse()
         {
-            //this - represents the current student object - So we are passing the current student to EnrollmentService.Enroll
             EnrollmentService.Enroll(this);
         }
 
@@ -121,6 +122,7 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
+            // List all enrolled courses
             int courseIndex = 1;
             foreach (var e in Enrollments)
             {
@@ -129,10 +131,14 @@ namespace SmartAcademyManagementSystem
             }
 
             Console.Write("Select a course to view assessments (0 to cancel): ");
-            if (!int.TryParse(Console.ReadLine(), out int selectedCourseIndex) || selectedCourseIndex < 1 || selectedCourseIndex > Enrollments.Count)
+            if (!int.TryParse(Console.ReadLine(), out int selectedCourseIndex)
+                || selectedCourseIndex < 1
+                || selectedCourseIndex > Enrollments.Count)
                 return;
 
             var enrollment = Enrollments[selectedCourseIndex - 1];
+
+            // Get assessments for this course from DB
             var courseAssessments = AssessmentService.GetAssessmentsByCourse(enrollment.Course);
 
             if (courseAssessments.Count == 0)
@@ -151,12 +157,14 @@ namespace SmartAcademyManagementSystem
             }
 
             Console.Write("Select an assessment to take (0 to cancel): ");
-            if (!int.TryParse(Console.ReadLine(), out int selectedAssessIndex) || selectedAssessIndex < 1 || selectedAssessIndex > courseAssessments.Count)
+            if (!int.TryParse(Console.ReadLine(), out int selectedAssessIndex)
+                || selectedAssessIndex < 1
+                || selectedAssessIndex > courseAssessments.Count)
                 return;
 
             var selectedAssessment = courseAssessments[selectedAssessIndex - 1];
 
-            // Mark that student attempted the assessment
+            // Mark that student attempted the assessment in memory
             if (!enrollment.Grades.ContainsKey(selectedAssessment))
             {
                 enrollment.Grades[selectedAssessment] = -1; // -1 means not graded yet
@@ -170,6 +178,7 @@ namespace SmartAcademyManagementSystem
             Console.WriteLine("Press any key to continue...");
             Console.ReadKey();
         }
+
 
         public void ShowGrades()
         {

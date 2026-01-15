@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Data;
+using SmartAcademyManagementSystem.DataAccess;
+using Npgsql;
 
 namespace SmartAcademyManagementSystem
 {
@@ -24,9 +26,8 @@ namespace SmartAcademyManagementSystem
             DateTime hireDate,
             string specialization,
             decimal salary)
-            : base(id, firstName, lastName, email, password, "Instructor")
+            : base(id, firstName, lastName, email, password, "instructor") // lowercase to match DB
         {
-           
             Address = address;
             HireDate = hireDate;
             Specialization = specialization;
@@ -61,7 +62,7 @@ namespace SmartAcademyManagementSystem
                 switch (choice)
                 {
                     case "1":
-                        CreateAssessment();
+                        //CreateAssessment();
                         break;
                     case "2":
                          ViewEnrollments();  // Already planned
@@ -79,59 +80,42 @@ namespace SmartAcademyManagementSystem
                 }
             }
         }
+        //public int CreateAssessment(int courseId, string title, int maxScore)
+        //{
+        //    string query = @"INSERT INTO Assessments
+        //             (course_id, title, max_score, type)
+        //             VALUES (@courseId, @title, @maxScore, @type)
+        //             RETURNING id;";
 
+        //    using (var conn = DatabaseConnection.GetConnection())
+        //    {
+        //        conn.Open();
+        //        using (var cmd = new NpgsqlCommand(query, conn))
+        //        {
+        //            cmd.Parameters.AddWithValue("courseId", courseId);
+        //            cmd.Parameters.AddWithValue("title", title);
+        //            cmd.Parameters.AddWithValue("maxScore", maxScore);
+        //            cmd.Parameters.AddWithValue("type", "regular"); // <-- default type
 
-        public void CreateAssessment()
-        {
-            Console.Clear();
-            Console.WriteLine("╔════════════════════════════════╗");
-            Console.WriteLine("║     📝 CREATE ASSESSMENT       ║");
-            Console.WriteLine("╚════════════════════════════════╝");
+        //            int newId = Convert.ToInt32(cmd.ExecuteScalar());
+        //            return newId;
+        //        }
+        //    }
+        //}
 
-            // Show all courses
-            CourseService.ShowAllCourses();
-
-            Console.Write("Enter course ID to assign assessment: ");
-            if (!int.TryParse(Console.ReadLine(), out int courseId))
-                return;
-
-            Courses course = CourseService.GetCourseById(courseId);
-            if (course == null)
-            {
-                Console.WriteLine("Invalid course ID.");
-                Console.ReadKey();
-                return;
-            }
-
-            Console.Write("Assessment Title: ");
-            string title = Console.ReadLine();
-
-            Console.Write("Maximum Score: ");
-            if (!int.TryParse(Console.ReadLine(), out int maxScore))
-                return;
-
-            Console.Write("Due Date (yyyy-mm-dd): ");
-            if (!DateTime.TryParse(Console.ReadLine(), out DateTime dueDate))
-                return;
-
-            Assessments assessment = new Assessments(course, title, maxScore, dueDate);
-            AssessmentService.Assessments.Add(assessment);
-
-            Console.WriteLine("Assessment created successfully!");
-            Console.ReadKey();
-        }
 
         public void GradeStudents()
         {
             Console.Clear();
             Console.WriteLine("╔════════════════════════════════╗");
-            Console.WriteLine("║        📊GRADE STUDENTS        ║");
+            Console.WriteLine("║        📊 GRADE STUDENTS       ║");
             Console.WriteLine("╚════════════════════════════════╝");
 
             // Show all courses
             CourseService.ShowAllCourses();
             Console.Write("Enter course ID to grade: ");
-            if (!int.TryParse(Console.ReadLine(), out int courseId)) return;
+            int courseId;
+            if (!int.TryParse(Console.ReadLine(), out courseId)) return;
 
             Courses course = CourseService.GetCourseById(courseId);
             if (course == null)
@@ -142,7 +126,7 @@ namespace SmartAcademyManagementSystem
             }
 
             // Show assessments for this course
-            var courseAssessments = AssessmentService.GetAssessmentsByCourse(course);
+            List<Assessments> courseAssessments = AssessmentService.GetAssessmentsByCourse(course);
             if (courseAssessments.Count == 0)
             {
                 Console.WriteLine("No assessments to grade for this course.");
@@ -150,6 +134,7 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
+            // List assessments
             int index = 1;
             foreach (var a in courseAssessments)
             {
@@ -158,30 +143,40 @@ namespace SmartAcademyManagementSystem
             }
 
             Console.Write("Select assessment to grade (0 to cancel): ");
-            if (!int.TryParse(Console.ReadLine(), out int selectedAssessIndex) || selectedAssessIndex < 1 || selectedAssessIndex > courseAssessments.Count)
+            int selectedIndex;
+            if (!int.TryParse(Console.ReadLine(), out selectedIndex) || selectedIndex < 1 || selectedIndex > courseAssessments.Count)
                 return;
 
-            var selectedAssessment = courseAssessments[selectedAssessIndex - 1];
+            Assessments selectedAssessment = courseAssessments[selectedIndex - 1];
 
-            // Show students who took this assessment
-            var enrolledStudents = EnrollmentService.Enrollments
-                .FindAll(e => e.Course == course && e.Grades.ContainsKey(selectedAssessment));
+            // Get all enrollments for this course from database
+            EnrollmentRepository enrollmentRepo = new EnrollmentRepository();
+            Dictionary<int, (int studentId, string firstName, string lastName)> enrollments =
+                enrollmentRepo.GetEnrollmentsByCourse(course.CourseId);
 
-            if (enrolledStudents.Count == 0)
+            if (enrollments.Count == 0)
             {
-                Console.WriteLine("No students have taken this assessment yet.");
+                Console.WriteLine("No students are enrolled in this course yet.");
                 Console.ReadKey();
                 return;
             }
 
-            foreach (var e in enrolledStudents)
+            // Initialize grade repository
+            GradeRepository gradeRepo = new GradeRepository();
+
+            // Loop through all enrolled students
+            foreach (var enrollment in enrollments)
             {
-                Console.WriteLine($"Student: {e.Student.FirstName} {e.Student.LastName}");
-                Console.Write($"Enter grade (0-{selectedAssessment.MaxScore}): ");
-                if (int.TryParse(Console.ReadLine(), out int grade))
+                int enrollmentId = enrollment.Key;
+                string studentName = enrollment.Value.firstName + " " + enrollment.Value.lastName;
+
+                Console.Write($"Enter grade for {studentName} (0-{selectedAssessment.MaxScore}): ");
+                int score;
+                if (int.TryParse(Console.ReadLine(), out score) && score >= 0 && score <= selectedAssessment.MaxScore)
                 {
-                    e.Grades[selectedAssessment] = grade;
-                    Console.WriteLine("Grade assigned successfully.");
+                    // Add or update grade in database
+                    gradeRepo.AddOrUpdateGrade(enrollmentId, selectedAssessment.AssessmentId, score);
+                    Console.WriteLine("Grade recorded successfully.");
                 }
                 else
                 {
@@ -193,6 +188,8 @@ namespace SmartAcademyManagementSystem
             Console.ReadKey();
         }
 
+
+
         public void ViewEnrollments()
         {
             Console.Clear();
@@ -200,12 +197,11 @@ namespace SmartAcademyManagementSystem
             Console.WriteLine("║       👥 VIEW ENROLLMENTS      ║");
             Console.WriteLine("╚════════════════════════════════╝");
 
-
-            // Show all courses
             CourseService.ShowAllCourses();
 
             Console.Write("Enter course ID to view enrollments: ");
-            if (!int.TryParse(Console.ReadLine(), out int courseId)) return;
+            int courseId;
+            if (!int.TryParse(Console.ReadLine(), out courseId)) return;
 
             Courses course = CourseService.GetCourseById(courseId);
             if (course == null)
@@ -215,11 +211,10 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
-            // Find all enrollments for this course
-            var courseEnrollments = EnrollmentService.Enrollments
-                .FindAll(e => e.Course == course);
+            EnrollmentRepository repo = new EnrollmentRepository();
+            var enrolledStudents = repo.GetEnrollmentsByCourse(courseId);
 
-            if (courseEnrollments.Count == 0)
+            if (enrolledStudents.Count == 0)
             {
                 Console.WriteLine("No students are enrolled in this course yet.");
                 Console.ReadKey();
@@ -227,14 +222,16 @@ namespace SmartAcademyManagementSystem
             }
 
             Console.WriteLine($"Students enrolled in {course.Title}:");
-            foreach (var e in courseEnrollments)
+            foreach (var enrollment in enrolledStudents)
             {
-                Console.WriteLine($"- {e.Student.FirstName} {e.Student.LastName}");
+                string studentName = enrollment.Value.firstName + " " + enrollment.Value.lastName;
+                Console.WriteLine($"- {studentName}");
             }
 
             Console.WriteLine("Press any key to continue...");
             Console.ReadKey();
         }
+
 
     }
 }

@@ -27,8 +27,7 @@ namespace SmartAcademyManagementSystem
             Role = role;
             IsActive = true;
         }
-
-    public virtual void ShowMenu()
+        public virtual void ShowMenu()
         {
             Console.WriteLine("╔════════════════════════════╗");
             Console.WriteLine("║        👤 USER MENU        ║");
