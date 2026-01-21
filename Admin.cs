@@ -1,18 +1,13 @@
 ﻿using SmartAcademyManagementSystem.DataAccess;
 using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SmartAcademyManagementSystem
 {
     class Admin : Users
     {
-  
-     public Admin(int id, string firstName, string lastName, string email, string password)
-        : base(id, firstName, lastName, email, password, "admin") { }
+        public Admin(int id, string firstName, string lastName, string email, string password)
+            : base(id, firstName, lastName, email, password, "admin") { }
 
         public override void ShowMenu()
         {
@@ -25,11 +20,9 @@ namespace SmartAcademyManagementSystem
                 Console.WriteLine("║        🛡️ ADMIN MENU       ║");
                 Console.WriteLine("╚════════════════════════════╝");
                 Console.WriteLine();
-                Console.WriteLine("┌──────────────────────────┐");
-                Console.WriteLine("│  ► 1. ➕ Create Course   │");
-                Console.WriteLine("│    2. 👥 View All Users  │");
-                Console.WriteLine("│    3. 🚪 Logout          │");
-                Console.WriteLine("└──────────────────────────┘");
+                Console.WriteLine("1. ➕ Create Course");
+                Console.WriteLine("2. 👥 View All Users");
+                Console.WriteLine("3. 🚪 Logout");
                 Console.WriteLine();
                 Console.Write("➜ Choose option: ");
 
@@ -37,37 +30,22 @@ namespace SmartAcademyManagementSystem
                 switch (choice)
                 {
                     case "1":
-                        try
-                        {
-                            CreateCourse();
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"Error creating course: {ex.Message}");
-                            Console.ReadKey();
-                        }
+                        CreateCourse();
                         break;
                     case "2":
-                        try
-                        {
-                            ViewAllUsers();
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"Error retrieving users: {ex.Message}");
-                            Console.ReadKey();
-                        }
+                        ViewAllUsers();
                         break;
                     case "3":
                         loggedIn = false;
                         break;
                     default:
-                        Console.WriteLine("Invalid option.");
+                        Console.WriteLine("Invalid option. Press any key to try again.");
                         Console.ReadKey();
                         break;
                 }
             }
         }
+
         public void CreateCourse()
         {
             try
@@ -81,28 +59,28 @@ namespace SmartAcademyManagementSystem
                 Console.Write("Course Title: ");
                 string title = Console.ReadLine();
 
-                Console.Write("Course Price (€): ");
-                if (!decimal.TryParse(Console.ReadLine(), out decimal price))
+                decimal price;
+                while (true)
                 {
-                    Console.WriteLine("Invalid price.");
-                    Console.ReadKey();
-                    return;
+                    Console.Write("Course Price (€): ");
+                    string input = Console.ReadLine();
+                    if (decimal.TryParse(input, out price)) break;
+                    Console.WriteLine("Invalid price. Please enter a valid decimal number.");
                 }
 
                 // Insert into DB
                 CourseRepository repo = new CourseRepository();
                 repo.AddCourse(title, price);
 
-                Console.WriteLine($"Course '{title}' created successfully!");
+                Console.WriteLine($"✅ Course '{title}' created successfully!");
                 Console.ReadKey();
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Failed to create course: {ex.Message}");
+                Console.WriteLine($"⚠️ Failed to create course: {ex.Message}");
                 Console.ReadKey();
             }
         }
-
 
         public void ViewAllUsers()
         {
@@ -114,7 +92,6 @@ namespace SmartAcademyManagementSystem
                 Console.WriteLine("╚════════════════════════════╝");
                 Console.WriteLine();
 
-                // 1️⃣ Get users from database
                 UserRepository userRepo = new UserRepository();
                 var usersFromDb = userRepo.GetAllUsers();
 
@@ -126,8 +103,7 @@ namespace SmartAcademyManagementSystem
                 {
                     foreach (var user in usersFromDb)
                     {
-                        string roleInfo = user.Role; // can also include "Student", "Instructor", "Admin"
-                        Console.WriteLine($"ID: {user.UserId} | Name: {user.FirstName} {user.LastName} | Email: {user.Email} | Role: {roleInfo}");
+                        Console.WriteLine($"ID: {user.UserId} | Name: {user.FirstName} {user.LastName} | Email: {user.Email} | Role: {user.Role}");
                     }
                 }
 
@@ -136,9 +112,9 @@ namespace SmartAcademyManagementSystem
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error retrieving users: {ex.Message}");
+                Console.WriteLine($"⚠️ Error retrieving users: {ex.Message}");
                 Console.ReadKey();
             }
-
         }
+    }
 }

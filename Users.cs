@@ -38,9 +38,23 @@ namespace SmartAcademyManagementSystem
 
             Password = HashPassword(plainPassword);
         }
+
         protected bool VerifyPassword(string inputPassword)
         {
             return Password == HashPassword(inputPassword);
+        }
+
+        // Static version for DB login check
+       
+        public static bool VerifyPasswordStatic(string inputPassword, string storedHashedPassword)
+        {
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                byte[] bytes = System.Text.Encoding.UTF8.GetBytes(inputPassword);
+                byte[] hash = sha.ComputeHash(bytes);
+                string hashString = Convert.ToBase64String(hash);
+                return hashString == storedHashedPassword;
+            }
         }
         public string GetHashedPassword()
         {
@@ -63,7 +77,6 @@ namespace SmartAcademyManagementSystem
 
             Email = email;
         }
-
 
         public virtual void ShowMenu()
         {

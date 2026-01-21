@@ -6,82 +6,113 @@ namespace SmartAcademyManagementSystem.DataAccess
 {
     class AssessmentRepository
     {
+        // Add new assessment to DB
         public int AddAssessment(int courseId, string title, int maxScore, string type, int weight_percentage, DateTime assessmentDate)
         {
-            string query = @"INSERT INTO Assessments
-                             (course_id, title, max_score)
-                             VALUES (@courseId, @title, @maxScore)
-                             RETURNING id;";
-
-            using (var conn = DatabaseConnection.GetConnection())
+            try
             {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("courseId", courseId);
-                    cmd.Parameters.AddWithValue("title", title);
-                    cmd.Parameters.AddWithValue("maxScore", maxScore);
+                string query = @"INSERT INTO Assessments
+                                 (course_id, title, max_score, type, weight_percentage, assessment_date)
+                                 VALUES (@courseId, @title, @maxScore, @type, @weight_percentage, @assessmentDate)
+                                 RETURNING id;";
 
-                    int newId = Convert.ToInt32(cmd.ExecuteScalar());
-                    return newId;
+                using (var conn = DatabaseConnection.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("courseId", courseId);
+                        cmd.Parameters.AddWithValue("title", title);
+                        cmd.Parameters.AddWithValue("maxScore", maxScore);
+                        cmd.Parameters.AddWithValue("type", type);
+                        cmd.Parameters.AddWithValue("weight_percentage", weight_percentage);
+                        cmd.Parameters.AddWithValue("assessmentDate", assessmentDate);
+
+                        return Convert.ToInt32(cmd.ExecuteScalar());
+                    }
                 }
             }
-
-            return -1; // Return -1 if insertion failed
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Error adding assessment: {ex.Message}");
+                return -1;
+            }
         }
 
+        // Get all assessments for a specific course from DB
         public List<Assessments> GetAssessmentsByCourse(int courseId)
         {
             List<Assessments> list = new List<Assessments>();
-            string query = @"SELECT id, title, max_score FROM Assessments WHERE course_id = @courseId";
-
-            using (var conn = DatabaseConnection.GetConnection())
+            try
             {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
+                string query = @"SELECT id, title, max_score, weight_percentage, assessment_date
+                                 FROM Assessments
+                                 WHERE course_id = @courseId;";
+
+                using (var conn = DatabaseConnection.GetConnection())
                 {
-                    cmd.Parameters.AddWithValue("courseId", courseId);
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("courseId", courseId);
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                int id = Convert.ToInt32(reader["id"]);
+                                string title = reader["title"].ToString();
+                                int maxScore = Convert.ToInt32(reader["max_score"]);
+                                int weight_percentage = Convert.ToInt32(reader["weight_percentage"]);
+                                DateTime assessmentDate = Convert.ToDateTime(reader["assessment_date"]);
+
+                                Courses course = CourseService.GetCourseById(courseId);
+                                list.Add(new Assessments(id, course, title, maxScore, weight_percentage, assessmentDate));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Error loading assessments: {ex.Message}");
+            }
+
+            return list;
+        }
+
+        // Get all assessments from DB
+        public List<Assessments> GetAllAssessments()
+        {
+            List<Assessments> list = new List<Assessments>();
+            try
+            {
+                string query = @"SELECT id, course_id, title, max_score, weight_percentage, assessment_date
+                                 FROM Assessments;";
+
+                using (var conn = DatabaseConnection.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             int id = Convert.ToInt32(reader["id"]);
+                            int courseId = Convert.ToInt32(reader["course_id"]);
                             string title = reader["title"].ToString();
                             int maxScore = Convert.ToInt32(reader["max_score"]);
+                            int weight_percentage = Convert.ToInt32(reader["weight_percentage"]);
+                            DateTime assessmentDate = Convert.ToDateTime(reader["assessment_date"]);
 
-                                Courses course = CourseService.GetCourseById(courseId);
-
-                            list.Add(new Assessments(id, course, title, maxScore));
+                            Courses course = CourseService.GetCourseById(courseId);
+                            list.Add(new Assessments(id, course, title, maxScore, weight_percentage, assessmentDate));
                         }
                     }
                 }
             }
-            return list;
-        }
-
-        public List<Assessments> GetAllAssessments()
-        {
-            List<Assessments> list = new List<Assessments>();
-            string query = @"SELECT id, course_id, title, max_score FROM Assessments";
-
-            using (var conn = DatabaseConnection.GetConnection())
+            catch (Exception ex)
             {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
-                using (var reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        int id = Convert.ToInt32(reader["id"]);
-                        int courseId = Convert.ToInt32(reader["course_id"]);
-                        string title = reader["title"].ToString();
-                        int maxScore = Convert.ToInt32(reader["max_score"]);
-
-                            Courses course = CourseService.GetCourseById(courseId);
-
-                        list.Add(new Assessments(id, course, title, maxScore));
-                    }
-                }
+                Console.WriteLine($"❌ Error loading all assessments: {ex.Message}");
             }
 
             return list;

@@ -2,13 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using SmartAcademyManagementSystem.DataAccess; // Make sure this namespace is correct
+using SmartAcademyManagementSystem.DataAccess;
 
 namespace SmartAcademyManagementSystem
 {
     class Program
     {
-
         public static List<Users> users = new List<Users>();
         static int nextUserId = 1;
 
@@ -59,7 +58,7 @@ namespace SmartAcademyManagementSystem
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"⚠️ An error occurred: {ex.Message}");
+                    Console.WriteLine($"⚠️ An unexpected error occurred: {ex.Message}");
                     Console.WriteLine("Press any key to return to main menu.");
                     Console.ReadKey();
                 }
@@ -101,14 +100,11 @@ namespace SmartAcademyManagementSystem
                 Console.WriteLine("║         CREATE ACCOUNT        ║");
                 Console.WriteLine("╚═══════════════════════════════╝");
                 Console.WriteLine();
-                Console.WriteLine("┌───────────────────────────────┐");
-                Console.WriteLine("│  Select account type:         │");
-                Console.WriteLine("│───────────────────────────────│");
-                Console.WriteLine("│      1. 🎓 Student            │");
-                Console.WriteLine("│      2. 🧑‍🏫 Instructor         │");
-                Console.WriteLine("│      3. 🛡️ Admin              │");
-                Console.WriteLine("└───────────────────────────────┘");
-                Console.WriteLine();
+
+                Console.WriteLine("Select account type:");
+                Console.WriteLine("1. 🎓 Student");
+                Console.WriteLine("2. 🧑‍🏫 Instructor");
+                Console.WriteLine("3. 🛡️ Admin");
                 Console.Write("➜ Your choice: ");
                 string roleChoice = Console.ReadLine();
 
@@ -121,7 +117,7 @@ namespace SmartAcademyManagementSystem
                 Console.Write("Email: ");
                 string email = Console.ReadLine();
 
-                // Validate email using Users logic
+                // Check duplicate
                 if (users.Any(u => u.Email == email))
                 {
                     Console.WriteLine("Email already exists. Try logging in.");
@@ -149,14 +145,9 @@ namespace SmartAcademyManagementSystem
                         break;
                 }
             }
-            catch (ArgumentException argEx)
-            {
-                Console.WriteLine($"⚠️ {argEx.Message}");
-                Console.ReadKey();
-            }
             catch (Exception ex)
             {
-                Console.WriteLine($"⚠️ An unexpected error occurred: {ex.Message}");
+                Console.WriteLine($"⚠️ Failed to create account: {ex.Message}");
                 Console.ReadKey();
             }
         }
@@ -168,8 +159,8 @@ namespace SmartAcademyManagementSystem
                 Console.Write("Address: ");
                 string address = Console.ReadLine();
 
-                DateTime? birthDate = null;
                 Console.Write("Birth date (yyyy-mm-dd) or leave empty: ");
+                DateTime? birthDate = null;
                 string input = Console.ReadLine();
                 if (!string.IsNullOrWhiteSpace(input) && DateTime.TryParse(input, out DateTime parsedDate))
                     birthDate = parsedDate;
@@ -285,7 +276,7 @@ namespace SmartAcademyManagementSystem
             {
                 Console.Clear();
                 Console.WriteLine("╔═══════════════════════════════╗");
-                Console.WriteLine("║           🔐LOGIN             ║");
+                Console.WriteLine("║           🔐 LOGIN            ║");
                 Console.WriteLine("╚═══════════════════════════════╝");
 
                 Console.Write("Email: ");
@@ -305,13 +296,18 @@ namespace SmartAcademyManagementSystem
                     return;
                 }
 
-            // SUCCESS
-            Console.WriteLine($"Welcome {loggedInUser.FirstName}!");
-            Console.ReadKey();
+                // SUCCESS
+                Console.WriteLine($"Welcome {loggedInUser.FirstName}!");
+                Console.ReadKey();
 
-            // POLYMORPHISM HAPPENS HERE
-            loggedInUser.ShowMenu();
+                // POLYMORPHISM HAPPENS HERE
+                loggedInUser.ShowMenu();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ Login failed: {ex.Message}");
+                Console.ReadKey();
+            }
         }
-
     }
 }

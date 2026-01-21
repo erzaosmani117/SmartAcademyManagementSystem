@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Npgsql;
+using System;
 using System.Collections.Generic;
-using Npgsql;
 using SmartAcademyManagementSystem;
 
 namespace SmartAcademyManagementSystem.DataAccess
@@ -37,8 +37,8 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
                                         reader["password"].ToString(),
-                                        null, // Address will be loaded separately if needed
-                                        null, // BirthDate nullable
+                                        null, // load from Students table if needed
+                                        null,
                                         DateTime.Now
                                     );
                                 }
@@ -50,7 +50,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
                                         reader["password"].ToString(),
-                                        null,
+                                        null, // load from Instructors table if needed
                                         DateTime.Now,
                                         "",
                                         0m
@@ -80,13 +80,13 @@ namespace SmartAcademyManagementSystem.DataAccess
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error connecting to database or fetching users: {ex.Message}");
+                Console.WriteLine($"Error connecting to DB or fetching users: {ex.Message}");
             }
 
             return users;
         }
 
-        // Add a user to DB
+        // Add user to DB
         public void AddUser(Users user)
         {
             try
@@ -94,82 +94,68 @@ namespace SmartAcademyManagementSystem.DataAccess
                 using (var conn = DatabaseConnection.GetConnection())
                 {
                     conn.Open();
+
+                    // Insert into Users table
+                    string userQuery = @"INSERT INTO Users
+                                         (first_name, last_name, gender, email, password, phone_number, role)
+                                         VALUES (@first_name,@last_name,@gender,@email,@password,@phone_number,@role)
+                                         RETURNING id;";
+
                     int userId;
-
-                    try
+                    using (var cmd = new NpgsqlCommand(userQuery, conn))
                     {
-                        string userQuery = @"INSERT INTO Users
-                                             (first_name, last_name, gender, email, password, phone_number, role)
-                                             VALUES (@first_name,@last_name,@gender,@email,@password,@phone_number,@role)
-                                             RETURNING id;";
+                        cmd.Parameters.AddWithValue("first_name", user.FirstName);
+                        cmd.Parameters.AddWithValue("last_name", user.LastName);
+                        cmd.Parameters.AddWithValue("gender", user is Student ? "F" : "M");
+                        cmd.Parameters.AddWithValue("email", user.Email);
+                        cmd.Parameters.AddWithValue("password", user.GetHashedPassword());
+                        cmd.Parameters.AddWithValue("phone_number", "+111000000"); // placeholder
+                        cmd.Parameters.AddWithValue("role", user.Role.ToLower());
 
-                        using (var cmd = new NpgsqlCommand(userQuery, conn))
+                        userId = (int)cmd.ExecuteScalar();
+                    }
+
+                    // Insert into specialized tables
+                    if (user.Role.ToLower() == "student")
+                    {
+                        Student s = user as Student;
+                        string studentQuery = @"INSERT INTO Students
+                                                (id, address, birth_date, enrollment_date, status)
+                                                VALUES (@id, @address, @birth_date, @enrollment_date, @status);";
+
+                        using (var cmd = new NpgsqlCommand(studentQuery, conn))
                         {
-                            cmd.Parameters.AddWithValue("first_name", user.FirstName);
-                            cmd.Parameters.AddWithValue("last_name", user.LastName);
-                            cmd.Parameters.AddWithValue("gender", user is Student ? "F" : "M");
-                            cmd.Parameters.AddWithValue("email", user.Email);
-                            cmd.Parameters.AddWithValue("password", user.GetHashedPassword());
-                            cmd.Parameters.AddWithValue("phone_number", "+111000000");
-                            cmd.Parameters.AddWithValue("role", user.Role.ToLower());
-
-                            userId = (int)cmd.ExecuteScalar();
+                            cmd.Parameters.AddWithValue("id", userId);
+                            cmd.Parameters.AddWithValue("address", s.Address ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("birth_date", s.BirthDate.HasValue ? (object)s.BirthDate.Value : DBNull.Value);
+                            cmd.Parameters.AddWithValue("enrollment_date", s.EnrollmentDate);
+                            cmd.Parameters.AddWithValue("status", s.Status ?? "active");
+                            cmd.ExecuteNonQuery();
                         }
                     }
-                    catch (Exception exInsert)
+                    else if (user.Role.ToLower() == "instructor")
                     {
-                        Console.WriteLine($"Error inserting user: {exInsert.Message}");
-                        return;
-                    }
+                        Instructors i = user as Instructors;
+                        string instrQuery = @"INSERT INTO Instructors
+                                              (id, address, hire_date, specialization, salary)
+                                              VALUES (@id, @address, @hire_date, @specialization, @salary);";
 
-                    // Insert specialized tables
-                    try
-                    {
-                        if (user.Role.ToLower() == "student")
+                        using (var cmd = new NpgsqlCommand(instrQuery, conn))
                         {
-                            Student s = user as Student;
-                            string studentQuery = @"INSERT INTO Students
-                                                    (id, address, birth_date, enrollment_date, status)
-                                                    VALUES (@id, @address, @birth_date, @enrollment_date, @status);";
-
-                            using (var cmd = new NpgsqlCommand(studentQuery, conn))
-                            {
-                                cmd.Parameters.AddWithValue("id", userId);
-                                cmd.Parameters.AddWithValue("address", s.Address ?? (object)DBNull.Value);
-                                cmd.Parameters.AddWithValue("birth_date", s.BirthDate.HasValue ? (object)s.BirthDate.Value : DBNull.Value);
-                                cmd.Parameters.AddWithValue("enrollment_date", s.EnrollmentDate);
-                                cmd.Parameters.AddWithValue("status", s.Status ?? "active");
-                                cmd.ExecuteNonQuery();
-                            }
+                            cmd.Parameters.AddWithValue("id", userId);
+                            cmd.Parameters.AddWithValue("address", i.Address ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("hire_date", i.HireDate);
+                            cmd.Parameters.AddWithValue("specialization", i.Specialization);
+                            cmd.Parameters.AddWithValue("salary", i.Salary);
+                            cmd.ExecuteNonQuery();
                         }
-                        else if (user.Role.ToLower() == "instructor")
-                        {
-                            Instructors i = user as Instructors;
-                            string instrQuery = @"INSERT INTO Instructors
-                                                  (id, address, hire_date, specialization, salary)
-                                                  VALUES (@id, @address, @hire_date, @specialization, @salary);";
-
-                            using (var cmd = new NpgsqlCommand(instrQuery, conn))
-                            {
-                                cmd.Parameters.AddWithValue("id", userId);
-                                cmd.Parameters.AddWithValue("address", i.Address ?? (object)DBNull.Value);
-                                cmd.Parameters.AddWithValue("hire_date", i.HireDate);
-                                cmd.Parameters.AddWithValue("specialization", i.Specialization);
-                                cmd.Parameters.AddWithValue("salary", i.Salary);
-                                cmd.ExecuteNonQuery();
-                            }
-                        }
-                        // Admins do not need a separate table
                     }
-                    catch (Exception exSpecial)
-                    {
-                        Console.WriteLine($"Error inserting specialized user data: {exSpecial.Message}");
-                    }
+                    // Admins do not need a separate table
                 }
             }
-            catch (Exception exConn)
+            catch (Exception ex)
             {
-                Console.WriteLine($"Database connection error: {exConn.Message}");
+                Console.WriteLine($"Error adding user: {ex.Message}");
             }
         }
 
@@ -193,56 +179,49 @@ namespace SmartAcademyManagementSystem.DataAccess
                         {
                             if (reader.Read())
                             {
-                                try
+                                string role = reader["role"].ToString().ToLower();
+                                string dbHashedPassword = reader["password"].ToString();
+
+                                // Verify password
+                                if (!Users.VerifyPasswordStatic(password, dbHashedPassword))
+                                    return null;
+
+                                if (role == "student")
                                 {
-                                    string role = reader["role"].ToString().ToLower();
-                                    string dbHashedPassword = reader["password"].ToString();
-
-                                    // Verify password using static method
-                                    if (!Users.VerifyPasswordStatic(password, dbHashedPassword))
-                                        return null;
-
-                                    if (role == "student")
-                                    {
-                                        user = new Student(
-                                            Convert.ToInt32(reader["id"]),
-                                            reader["first_name"].ToString(),
-                                            reader["last_name"].ToString(),
-                                            reader["email"].ToString(),
-                                            dbHashedPassword,
-                                            null,
-                                            null,
-                                            DateTime.Now
-                                        );
-                                    }
-                                    else if (role == "instructor")
-                                    {
-                                        user = new Instructors(
-                                            Convert.ToInt32(reader["id"]),
-                                            reader["first_name"].ToString(),
-                                            reader["last_name"].ToString(),
-                                            reader["email"].ToString(),
-                                            dbHashedPassword,
-                                            null,
-                                            DateTime.Now,
-                                            "",
-                                            0m
-                                        );
-                                    }
-                                    else if (role == "admin")
-                                    {
-                                        user = new Admin(
-                                            Convert.ToInt32(reader["id"]),
-                                            reader["first_name"].ToString(),
-                                            reader["last_name"].ToString(),
-                                            reader["email"].ToString(),
-                                            dbHashedPassword
-                                        );
-                                    }
+                                    user = new Student(
+                                        Convert.ToInt32(reader["id"]),
+                                        reader["first_name"].ToString(),
+                                        reader["last_name"].ToString(),
+                                        reader["email"].ToString(),
+                                        dbHashedPassword,
+                                        null,
+                                        null,
+                                        DateTime.Now
+                                    );
                                 }
-                                catch (Exception exUser)
+                                else if (role == "instructor")
                                 {
-                                    Console.WriteLine($"Error creating user object: {exUser.Message}");
+                                    user = new Instructors(
+                                        Convert.ToInt32(reader["id"]),
+                                        reader["first_name"].ToString(),
+                                        reader["last_name"].ToString(),
+                                        reader["email"].ToString(),
+                                        dbHashedPassword,
+                                        null,
+                                        DateTime.Now,
+                                        "",
+                                        0m
+                                    );
+                                }
+                                else if (role == "admin")
+                                {
+                                    user = new Admin(
+                                        Convert.ToInt32(reader["id"]),
+                                        reader["first_name"].ToString(),
+                                        reader["last_name"].ToString(),
+                                        reader["email"].ToString(),
+                                        dbHashedPassword
+                                    );
                                 }
                             }
                         }

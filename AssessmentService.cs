@@ -6,18 +6,28 @@ namespace SmartAcademyManagementSystem
 {
     static class AssessmentService
     {
-        // Memory list is optional for caching
+        // Optional memory cache
         public static List<Assessments> Assessments = new List<Assessments>();
 
-        // Show all assessments (in-memory list or database)
+        // Show all assessments (from memory or database)
         public static void ShowAllAssessments()
         {
-            Console.WriteLine("===== ASSESSMENTS =====");
-            if (Assessments.Count == 0)
+            try
             {
-                Console.WriteLine("No assessments created yet.");
-                return;
-            }
+                Console.WriteLine("===== ASSESSMENTS =====");
+
+                // If memory is empty, load from DB
+                if (Assessments.Count == 0)
+                {
+                    AssessmentRepository repo = new AssessmentRepository();
+                    Assessments = repo.GetAllAssessments();
+                }
+
+                if (Assessments.Count == 0)
+                {
+                    Console.WriteLine("No assessments created yet.");
+                    return;
+                }
 
                 int index = 1;
                 foreach (var a in Assessments)
@@ -36,10 +46,28 @@ namespace SmartAcademyManagementSystem
             }
         }
 
-        // Load assessments from DB for a given course
+        // Get assessments for a specific course (load from DB)
         public static List<Assessments> GetAssessmentsByCourse(Courses course)
         {
-            return Assessments.FindAll(a => a.Course == course);
+            try
+            {
+                AssessmentRepository repo = new AssessmentRepository();
+                List<Assessments> list = repo.GetAssessmentsByCourse(course.CourseId);
+
+                // Optional: update memory cache for this course
+                foreach (var a in list)
+                {
+                    if (!Assessments.Exists(x => x.AssessmentId == a.AssessmentId))
+                        Assessments.Add(a);
+                }
+
+                return list;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading assessments for course '{course.Title}': {ex.Message}");
+                return new List<Assessments>();
+            }
         }
     }
 }
