@@ -29,6 +29,8 @@ namespace SmartAcademyManagementSystem
             : base(id, firstName, lastName, email, password, "instructor") // lowercase to match DB
         {
             Address = address;
+            if (hireDate > DateTime.Now)
+                throw new ArgumentException("Hire date cannot be in the future.");
             HireDate = hireDate;
             Specialization = specialization;
             Salary = salary;

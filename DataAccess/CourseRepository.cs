@@ -11,23 +11,41 @@ namespace SmartAcademyManagementSystem.DataAccess
         {
             List<Courses> courses = new List<Courses>();
 
-            string query = "SELECT id, course_name, price FROM Courses";
-
-            using (var conn = DatabaseConnection.GetConnection())
+            try
             {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
-                using (var reader = cmd.ExecuteReader())
+                string query = "SELECT id, course_name, price FROM Courses";
+
+                using (var conn = DatabaseConnection.GetConnection())
                 {
-                    while (reader.Read())
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        courses.Add(new Courses(
-                            Convert.ToInt32(reader["id"]),
-                            reader["course_name"].ToString(),
-                            Convert.ToDecimal(reader["price"])
-                        ));
+                        while (reader.Read())
+                        {
+                            try
+                            {
+                                courses.Add(new Courses(
+                                    Convert.ToInt32(reader["id"]),
+                                    reader["course_name"].ToString(),
+                                    Convert.ToDecimal(reader["price"])
+                                ));
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"Error reading course data: {ex.Message}");
+                            }
+                        }
                     }
                 }
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine($"Database error while fetching courses: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Unexpected error while fetching courses: {ex.Message}");
             }
 
             return courses;
@@ -37,26 +55,45 @@ namespace SmartAcademyManagementSystem.DataAccess
         public Courses GetCourseById(int id)
         {
             Courses course = null;
-            string query = "SELECT id, course_name, price FROM Courses WHERE id = @id";
 
-            using (var conn = DatabaseConnection.GetConnection())
+            try
             {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
+                string query = "SELECT id, course_name, price FROM Courses WHERE id = @id";
+
+                using (var conn = DatabaseConnection.GetConnection())
                 {
-                    cmd.Parameters.AddWithValue("id", id);
-                    using (var reader = cmd.ExecuteReader())
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
                     {
-                        if (reader.Read())
+                        cmd.Parameters.AddWithValue("id", id);
+                        using (var reader = cmd.ExecuteReader())
                         {
-                            course = new Courses(
-                                Convert.ToInt32(reader["id"]),
-                                reader["course_name"].ToString(),
-                                Convert.ToDecimal(reader["price"])
-                            );
+                            if (reader.Read())
+                            {
+                                try
+                                {
+                                    course = new Courses(
+                                        Convert.ToInt32(reader["id"]),
+                                        reader["course_name"].ToString(),
+                                        Convert.ToDecimal(reader["price"])
+                                    );
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine($"Error reading course data: {ex.Message}");
+                                }
+                            }
                         }
                     }
                 }
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine($"Database error while fetching course by ID: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Unexpected error while fetching course by ID: {ex.Message}");
             }
 
             return course;
@@ -65,25 +102,38 @@ namespace SmartAcademyManagementSystem.DataAccess
         // Add a new course to the database
         public void AddCourse(string title, decimal price)
         {
-            string query = @"INSERT INTO Courses
+            try
+            {
+                string query = @"INSERT INTO Courses
                      (course_name, price, description, category, level, duration, max_students)
                      VALUES (@title, @price, @desc, @category, @level, @duration, @maxStudents);";
 
-            using (var conn = DatabaseConnection.GetConnection())
-            {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
+                using (var conn = DatabaseConnection.GetConnection())
                 {
-                    cmd.Parameters.AddWithValue("title", title);
-                    cmd.Parameters.AddWithValue("price", price);
-                    cmd.Parameters.AddWithValue("desc", $"This is a comprehensive course on {title}, designed to help students learn the fundamentals and advance their skills."); // placeholder
-                    cmd.Parameters.AddWithValue("category", "General");          // placeholder
-                    cmd.Parameters.AddWithValue("level", "beginner");           // placeholder
-                    cmd.Parameters.AddWithValue("duration", 1);                 // placeholder
-                    cmd.Parameters.AddWithValue("maxStudents", 30);             // placeholder
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("title", title);
+                        cmd.Parameters.AddWithValue("price", price);
+                        cmd.Parameters.AddWithValue("desc", $"This is a comprehensive course on {title}, designed to help students learn the fundamentals and advance their skills.");
+                        cmd.Parameters.AddWithValue("category", "General");
+                        cmd.Parameters.AddWithValue("level", "beginner");
+                        cmd.Parameters.AddWithValue("duration", 1);
+                        cmd.Parameters.AddWithValue("maxStudents", 30);
 
-                    cmd.ExecuteNonQuery();
+                        cmd.ExecuteNonQuery();
+                    }
                 }
+
+                Console.WriteLine($"Course '{title}' added successfully.");
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine($"Database error while adding course: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Unexpected error while adding course: {ex.Message}");
             }
         }
     }

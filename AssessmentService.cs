@@ -13,40 +13,33 @@ namespace SmartAcademyManagementSystem
         public static void ShowAllAssessments()
         {
             Console.WriteLine("===== ASSESSMENTS =====");
-
             if (Assessments.Count == 0)
             {
                 Console.WriteLine("No assessments created yet.");
                 return;
             }
 
-            int index = 1;
-            foreach (var a in Assessments)
+                int index = 1;
+                foreach (var a in Assessments)
+                {
+                    if (a != null)
+                    {
+                        Console.Write($"{index}. ");
+                        a.ShowDetails();
+                        index++;
+                    }
+                }
+            }
+            catch (Exception ex)
             {
-                Console.Write($"{index}. ");
-                a.ShowDetails();
-                index++;
+                Console.WriteLine($"Error while displaying assessments: {ex.Message}");
             }
         }
 
         // Load assessments from DB for a given course
         public static List<Assessments> GetAssessmentsByCourse(Courses course)
         {
-            AssessmentRepository repo = new AssessmentRepository();
-            var assessmentsFromDb = repo.GetAssessmentsByCourse(course.CourseId);
-
-            // Optional: update memory for quick access
-            Assessments.RemoveAll(a => a.Course.CourseId == course.CourseId);
-            Assessments.AddRange(assessmentsFromDb);
-
-            return assessmentsFromDb;
-        }
-
-        // Load all assessments (optional)
-        public static void LoadAllAssessments()
-        {
-            AssessmentRepository repo = new AssessmentRepository();
-            Assessments = repo.GetAllAssessments();
+            return Assessments.FindAll(a => a.Course == course);
         }
     }
 }

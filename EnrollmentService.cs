@@ -7,30 +7,30 @@ static class EnrollmentService
 {
     public static void Enroll(Student student)
     {
-        Console.Clear();
-        Console.WriteLine("┌──────────────────────────────────┐");
-        Console.WriteLine("│         ENROLL IN COURSE         │");
-        Console.WriteLine("└──────────────────────────────────┘");
+        try
+        {
+            Console.Clear();
+            Console.WriteLine("┌──────────────────────────────────┐");
+            Console.WriteLine("│         ENROLL IN COURSE         │");
+            Console.WriteLine("└──────────────────────────────────┘");
 
-        // Show available courses
-        CourseService.ShowAllCourses();
+            // Show available courses
+            CourseService.ShowAllCourses();
 
         Console.Write("Select course ID: ");
-        if (!int.TryParse(Console.ReadLine(), out int courseId))
-            return;
+        int courseId;
+        if (!int.TryParse(Console.ReadLine(), out courseId)) return;
 
-        Courses course = CourseService.GetCourseById(courseId);
-        if (course == null)
-        {
-            Console.WriteLine("Course not found.");
-            Console.ReadKey();
-            return;
-        }
+            Courses course = CourseService.GetCourseById(courseId);
+            if (course == null)
+            {
+                Console.WriteLine("Course not found.");
+                Console.ReadKey();
+                return;
+            }
 
-        // ✅ Check enrollment using DB-backed memory (ID comparison)
-        bool alreadyEnrolled = student.Enrollments
-            .Any(e => e.Course.CourseId == course.CourseId);
-
+        // Check if student is already enrolled
+        bool alreadyEnrolled = AllEnrollments.Any(e => e.Student == student && e.Course == course);
         if (alreadyEnrolled)
         {
             Console.WriteLine("Already enrolled in this course.");
@@ -40,43 +40,28 @@ static class EnrollmentService
 
         // Choose payment
         string paymentMethod = PaymentService.ChoosePaymentMethod(course.Price);
-        if (paymentMethod == null)
-            return;
+        if (paymentMethod == null) return;
 
-        // Create enrollment object (memory)
+        // Create enrollment object
         Enrollments enrollment = new Enrollments(student, course, paymentMethod);
 
-        // Add to student memory
+        // Add to in-memory lists
+        AllEnrollments.Add(enrollment);
         student.Enrollments.Add(enrollment);
 
-        // Persist to database
+        // Add to database
         EnrollmentRepository repo = new EnrollmentRepository();
         repo.AddEnrollment(student.UserId, course.CourseId);
 
-        Console.WriteLine("Enrollment successful!");
-        Console.ReadKey();
-    }
-
-    // ✅ Must be called immediately after student login
-    public static void LoadStudentEnrollments(Student student)
-    {
-        EnrollmentRepository repo = new EnrollmentRepository();
-
-        // Fetch course IDs from database
-        var courseIds = repo.GetCourseIdsByStudent(student.UserId);
-
-        // Reset in-memory enrollments
-        student.Enrollments.Clear();
-
-        foreach (int courseId in courseIds)
+            Console.WriteLine("Enrollment successful!");
+            Console.ReadKey();
+        }
+        catch (Exception ex)
         {
-            Courses course = CourseService.GetCourseById(courseId);
-            if (course != null)
-            {
-                student.Enrollments.Add(
-                    new Enrollments(student, course, "LoadedFromDB")
-                );
-            }
+            Console.WriteLine($"An unexpected error occurred: {ex.Message}");
+            Console.ReadKey();
         }
     }
+
+
 }

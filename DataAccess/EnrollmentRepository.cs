@@ -9,22 +9,29 @@ namespace SmartAcademyManagementSystem.DataAccess
         // Add a new enrollment
         public void AddEnrollment(int studentId, int courseId)
         {
-            string query = @"INSERT INTO Enrollments
-                             (student_id, course_id, enrollment_date)
-                             VALUES (@studentId, @courseId, @enrollmentDate)
-                             ON CONFLICT (student_id, course_id) DO NOTHING;";
-
-            using (NpgsqlConnection conn = DatabaseConnection.GetConnection())
+            try
             {
-                conn.Open();
-                using (NpgsqlCommand cmd = new NpgsqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("studentId", studentId);
-                    cmd.Parameters.AddWithValue("courseId", courseId);
-                    cmd.Parameters.AddWithValue("enrollmentDate", DateTime.Now.Date);
+                string query = @"INSERT INTO Enrollments
+                                 (student_id, course_id, enrollment_date)
+                                 VALUES (@studentId, @courseId, @enrollmentDate)
+                                 ON CONFLICT (student_id, course_id) DO NOTHING;";
 
-                    cmd.ExecuteNonQuery();
+                using (NpgsqlConnection conn = DatabaseConnection.GetConnection())
+                {
+                    conn.Open();
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("studentId", studentId);
+                        cmd.Parameters.AddWithValue("courseId", courseId);
+                        cmd.Parameters.AddWithValue("enrollmentDate", DateTime.Now.Date);
+
+                        cmd.ExecuteNonQuery();
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error adding enrollment for student {studentId} in course {courseId}: {ex.Message}");
             }
         }
 
@@ -59,37 +66,43 @@ namespace SmartAcademyManagementSystem.DataAccess
         {
             var result = new Dictionary<int, (int, string, string)>();
 
-            string query = @"
-        SELECT e.id AS enrollment_id, u.id AS student_id, u.first_name, u.last_name
-        FROM Enrollments e
-        JOIN Students s ON e.student_id = s.id
-        JOIN Users u ON s.id = u.id
-        WHERE e.course_id = @courseId
-    ";
-
-            using (var conn = DatabaseConnection.GetConnection())
+            try
             {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("courseId", courseId);
-                    using (var reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            int enrollmentId = Convert.ToInt32(reader["enrollment_id"]);
-                            int studentId = Convert.ToInt32(reader["student_id"]);
-                            string firstName = reader["first_name"].ToString();
-                            string lastName = reader["last_name"].ToString();
+                string query = @"
+                    SELECT e.id AS enrollment_id, u.id AS student_id, u.first_name, u.last_name
+                    FROM Enrollments e
+                    JOIN Students s ON e.student_id = s.id
+                    JOIN Users u ON s.id = u.id
+                    WHERE e.course_id = @courseId";
 
-                            result[enrollmentId] = (studentId, firstName, lastName);
+                using (var conn = DatabaseConnection.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("courseId", courseId);
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                int enrollmentId = Convert.ToInt32(reader["enrollment_id"]);
+                                int studentId = Convert.ToInt32(reader["student_id"]);
+                                string firstName = reader["first_name"].ToString();
+                                string lastName = reader["last_name"].ToString();
+
+                                result[enrollmentId] = (studentId, firstName, lastName);
+                            }
                         }
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving enrollments for course {courseId}: {ex.Message}");
+            }
 
             return result;
         }
-
     }
 }

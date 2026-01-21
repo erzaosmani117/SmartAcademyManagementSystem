@@ -37,10 +37,26 @@ namespace SmartAcademyManagementSystem
                 switch (choice)
                 {
                     case "1":
-                        CreateCourse();
+                        try
+                        {
+                            CreateCourse();
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error creating course: {ex.Message}");
+                            Console.ReadKey();
+                        }
                         break;
                     case "2":
-                        ViewAllUsers(); 
+                        try
+                        {
+                            ViewAllUsers();
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error retrieving users: {ex.Message}");
+                            Console.ReadKey();
+                        }
                         break;
                     case "3":
                         loggedIn = false;
@@ -54,60 +70,75 @@ namespace SmartAcademyManagementSystem
         }
         public void CreateCourse()
         {
-            Console.Clear();
-            Console.WriteLine("╔════════════════════════════════╗");
-            Console.WriteLine("║       ➕ CREATE NEW COURSE     ║");
-            Console.WriteLine("╚════════════════════════════════╝");
-            Console.WriteLine();
-
-            Console.Write("Course Title: ");
-            string title = Console.ReadLine();
-
-            Console.Write("Course Price (€): ");
-            if (!decimal.TryParse(Console.ReadLine(), out decimal price))
+            try
             {
-                Console.WriteLine("Invalid price.");
+                Console.Clear();
+                Console.WriteLine("╔════════════════════════════════╗");
+                Console.WriteLine("║       ➕ CREATE NEW COURSE     ║");
+                Console.WriteLine("╚════════════════════════════════╝");
+                Console.WriteLine();
+
+                Console.Write("Course Title: ");
+                string title = Console.ReadLine();
+
+                Console.Write("Course Price (€): ");
+                if (!decimal.TryParse(Console.ReadLine(), out decimal price))
+                {
+                    Console.WriteLine("Invalid price.");
+                    Console.ReadKey();
+                    return;
+                }
+
+                // Insert into DB
+                CourseRepository repo = new CourseRepository();
+                repo.AddCourse(title, price);
+
+                Console.WriteLine($"Course '{title}' created successfully!");
                 Console.ReadKey();
-                return;
             }
-
-            // Insert into DB
-            CourseRepository repo = new CourseRepository();
-            repo.AddCourse(title, price);
-
-            Console.WriteLine($"Course '{title}' created successfully!");
-            Console.ReadKey();
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to create course: {ex.Message}");
+                Console.ReadKey();
+            }
         }
 
 
         public void ViewAllUsers()
         {
-            Console.Clear();
-            Console.WriteLine("╔════════════════════════════╗");
-            Console.WriteLine("║        👥 ALL USERS        ║");
-            Console.WriteLine("╚════════════════════════════╝");
-            Console.WriteLine();
-
-            // 1️⃣ Get users from database
-            UserRepository userRepo = new UserRepository();
-            var usersFromDb = userRepo.GetAllUsers();
-
-            if (usersFromDb.Count == 0)
+            try
             {
-                Console.WriteLine("No users found in the system.");
-            }
-            else
-            {
-                foreach (var user in usersFromDb)
+                Console.Clear();
+                Console.WriteLine("╔════════════════════════════╗");
+                Console.WriteLine("║        👥 ALL USERS        ║");
+                Console.WriteLine("╚════════════════════════════╝");
+                Console.WriteLine();
+
+                // 1️⃣ Get users from database
+                UserRepository userRepo = new UserRepository();
+                var usersFromDb = userRepo.GetAllUsers();
+
+                if (usersFromDb.Count == 0)
                 {
-                    string roleInfo = user.Role; // can also include "Student", "Instructor", "Admin"
-                    Console.WriteLine($"ID: {user.UserId} | Name: {user.FirstName} {user.LastName} | Email: {user.Email} | Role: {roleInfo}");
+                    Console.WriteLine("No users found in the system.");
                 }
+                else
+                {
+                    foreach (var user in usersFromDb)
+                    {
+                        string roleInfo = user.Role; // can also include "Student", "Instructor", "Admin"
+                        Console.WriteLine($"ID: {user.UserId} | Name: {user.FirstName} {user.LastName} | Email: {user.Email} | Role: {roleInfo}");
+                    }
+                }
+
+                Console.WriteLine("\nPress any key to continue...");
+                Console.ReadKey();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving users: {ex.Message}");
+                Console.ReadKey();
             }
 
-            Console.WriteLine("\nPress any key to continue...");
-            Console.ReadKey();
         }
-
-    }
 }
