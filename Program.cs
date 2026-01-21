@@ -55,7 +55,31 @@ namespace SmartAcademyManagementSystem
                 }
             }
         }
+        //masked password input:
+        static string ReadPassword()
+        {
+            StringBuilder password = new StringBuilder();
+            ConsoleKeyInfo key;
 
+            do
+            {
+                key = Console.ReadKey(true);
+
+                if (key.Key == ConsoleKey.Backspace && password.Length > 0)
+                {
+                    password.Remove(password.Length - 1, 1);
+                    Console.Write("\b \b");
+                }
+                else if (!char.IsControl(key.KeyChar))
+                {
+                    password.Append(key.KeyChar);
+                    Console.Write("*");
+                }
+            } while (key.Key != ConsoleKey.Enter);
+
+            Console.WriteLine();
+            return password.ToString();
+        }
         static void CreateAccount()
         {
             Console.Clear();
@@ -92,7 +116,7 @@ namespace SmartAcademyManagementSystem
             }
 
             Console.Write("Password: ");
-            string password = Console.ReadLine();
+            string password = ReadPassword();
 
             switch (roleChoice)
             {
@@ -235,7 +259,7 @@ namespace SmartAcademyManagementSystem
             string email = Console.ReadLine();
 
             Console.Write("Password: ");
-            string password = Console.ReadLine();
+            string password = ReadPassword();
 
             // Use the repository to get the user from DB
             UserRepository userRepo = new UserRepository();

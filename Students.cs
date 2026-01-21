@@ -5,9 +5,9 @@ namespace SmartAcademyManagementSystem
 {
     class Student : Users
     {
-        public string Address { get; set; }
-        public DateTime? BirthDate { get; set; } // Nullable
-        public DateTime EnrollmentDate { get; set; }
+        public string Address { get; protected set; }
+        public DateTime? BirthDate { get; protected set; } // Nullable
+        public DateTime EnrollmentDate { get; protected set; }
         public string Status { get; set; } = "active"; // default
 
 
@@ -27,6 +27,8 @@ namespace SmartAcademyManagementSystem
         {
             Address = address;
             BirthDate = birthDate;
+            if (enrollmentDate > DateTime.Now)
+                throw new ArgumentException("Enrollment date cannot be in the future.");
             EnrollmentDate = enrollmentDate;
         }
         public void EnrollInCourse()

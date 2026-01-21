@@ -8,8 +8,10 @@ namespace SmartAcademyManagementSystem
 {
     class Enrollments
     {
-        public Student Student { get; set; }       // Which student is enrolled
-        public Courses Course { get; set; }        // Which course the student is enrolled in
+
+        //student and course are private set since enrollment shouldn't change once created
+        public Student Student { get;private set; }       // Which student is enrolled
+        public Courses Course { get; private set; }        // Which course the student is enrolled in
         public DateTime EnrollmentDate { get; set; } // When the enrollment happened
         public string PaymentMethod { get; set; }  // How the student paid
         public bool IsPaid { get; set; }           // Whether payment is complete

@@ -91,7 +91,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                     cmd.Parameters.AddWithValue("last_name", user.LastName);
                     cmd.Parameters.AddWithValue("gender", user is Student ? "F" : "M"); // example, replace as needed
                     cmd.Parameters.AddWithValue("email", user.Email);
-                    cmd.Parameters.AddWithValue("password", user.Password);
+                    cmd.Parameters.AddWithValue("password", user.GetHashedPassword());
                     cmd.Parameters.AddWithValue("phone_number", "+111000000"); // placeholder
                     cmd.Parameters.AddWithValue("role", user.Role.ToLower());
 
@@ -194,6 +194,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                     reader["last_name"].ToString(),
                                     reader["email"].ToString(),
                                     reader["password"].ToString()
+                                    
                                 );
                             }
                         }

@@ -9,7 +9,9 @@ namespace SmartAcademyManagementSystem
 
         public static void ShowAllAssessments()
         {
-            Console.WriteLine("===== ASSESSMENTS =====");
+            Console.WriteLine("┌──────────────────────────────────┐");
+            Console.WriteLine("│           ASSESSMENTS            │");
+            Console.WriteLine("└──────────────────────────────────┘");
             if (Assessments.Count == 0)
             {
                 Console.WriteLine("No assessments created yet.");
