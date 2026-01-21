@@ -29,6 +29,8 @@ namespace SmartAcademyManagementSystem.DataAccess
                                 string role = reader["role"].ToString().ToLower();
                                 Users user = null;
 
+                                string password = reader["password"].ToString(); // plain text
+
                                 if (role == "student")
                                 {
                                     user = new Student(
@@ -36,7 +38,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        reader["password"].ToString(),
+                                        password, // pass plain text
                                         null, // load from Students table if needed
                                         null,
                                         DateTime.Now
@@ -49,8 +51,8 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        reader["password"].ToString(),
-                                        null, // load from Instructors table if needed
+                                        password, // plain text
+                                        null,
                                         DateTime.Now,
                                         "",
                                         0m
@@ -63,7 +65,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        reader["password"].ToString()
+                                        password // plain text
                                     );
                                 }
 
@@ -108,7 +110,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                         cmd.Parameters.AddWithValue("last_name", user.LastName);
                         cmd.Parameters.AddWithValue("gender", user is Student ? "F" : "M");
                         cmd.Parameters.AddWithValue("email", user.Email);
-                        cmd.Parameters.AddWithValue("password", user.GetHashedPassword());
+                        cmd.Parameters.AddWithValue("password", user.Password); // plain text
                         cmd.Parameters.AddWithValue("phone_number", "+111000000"); // placeholder
                         cmd.Parameters.AddWithValue("role", user.Role.ToLower());
 
@@ -180,10 +182,10 @@ namespace SmartAcademyManagementSystem.DataAccess
                             if (reader.Read())
                             {
                                 string role = reader["role"].ToString().ToLower();
-                                string dbHashedPassword = reader["password"].ToString();
+                                string dbPassword = reader["password"].ToString(); // plain text
 
-                                // Verify password
-                                if (!Users.VerifyPasswordStatic(password, dbHashedPassword))
+                                // Compare passwords directly
+                                if (password != dbPassword)
                                     return null;
 
                                 if (role == "student")
@@ -193,7 +195,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        dbHashedPassword,
+                                        dbPassword,
                                         null,
                                         null,
                                         DateTime.Now
@@ -206,7 +208,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        dbHashedPassword,
+                                        dbPassword,
                                         null,
                                         DateTime.Now,
                                         "",
@@ -220,9 +222,10 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        dbHashedPassword
+                                        dbPassword
                                     );
                                 }
+
                             }
                         }
                     }
