@@ -1,13 +1,10 @@
 ﻿using SmartAcademyManagementSystem.DataAccess;
 using SmartAcademyManagementSystem;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 static class EnrollmentService
 {
-    public static List<Enrollments> AllEnrollments = new List<Enrollments>();
-
     public static void Enroll(Student student)
     {
         Console.Clear();
@@ -19,8 +16,8 @@ static class EnrollmentService
         CourseService.ShowAllCourses();
 
         Console.Write("Select course ID: ");
-        int courseId;
-        if (!int.TryParse(Console.ReadLine(), out courseId)) return;
+        if (!int.TryParse(Console.ReadLine(), out int courseId))
+            return;
 
         Courses course = CourseService.GetCourseById(courseId);
         if (course == null)
@@ -30,8 +27,10 @@ static class EnrollmentService
             return;
         }
 
-        // Check if student is already enrolled
-        bool alreadyEnrolled = AllEnrollments.Any(e => e.Student == student && e.Course == course);
+        // ✅ Check enrollment using DB-backed memory (ID comparison)
+        bool alreadyEnrolled = student.Enrollments
+            .Any(e => e.Course.CourseId == course.CourseId);
+
         if (alreadyEnrolled)
         {
             Console.WriteLine("Already enrolled in this course.");
@@ -41,16 +40,16 @@ static class EnrollmentService
 
         // Choose payment
         string paymentMethod = PaymentService.ChoosePaymentMethod(course.Price);
-        if (paymentMethod == null) return;
+        if (paymentMethod == null)
+            return;
 
-        // Create enrollment object
+        // Create enrollment object (memory)
         Enrollments enrollment = new Enrollments(student, course, paymentMethod);
 
-        // Add to in-memory lists
-        AllEnrollments.Add(enrollment);
+        // Add to student memory
         student.Enrollments.Add(enrollment);
 
-        // Add to database
+        // Persist to database
         EnrollmentRepository repo = new EnrollmentRepository();
         repo.AddEnrollment(student.UserId, course.CourseId);
 
@@ -58,5 +57,26 @@ static class EnrollmentService
         Console.ReadKey();
     }
 
+    // ✅ Must be called immediately after student login
+    public static void LoadStudentEnrollments(Student student)
+    {
+        EnrollmentRepository repo = new EnrollmentRepository();
 
+        // Fetch course IDs from database
+        var courseIds = repo.GetCourseIdsByStudent(student.UserId);
+
+        // Reset in-memory enrollments
+        student.Enrollments.Clear();
+
+        foreach (int courseId in courseIds)
+        {
+            Courses course = CourseService.GetCourseById(courseId);
+            if (course != null)
+            {
+                student.Enrollments.Add(
+                    new Enrollments(student, course, "LoadedFromDB")
+                );
+            }
+        }
+    }
 }

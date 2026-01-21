@@ -28,6 +28,32 @@ namespace SmartAcademyManagementSystem.DataAccess
             }
         }
 
+        public List<int> GetCourseIdsByStudent(int studentId)
+        {
+            List<int> courseIds = new List<int>();
+
+            string query = @"SELECT course_id FROM Enrollments WHERE student_id = @studentId";
+
+            using (var conn = DatabaseConnection.GetConnection())
+            {
+                conn.Open();
+                using (var cmd = new NpgsqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("studentId", studentId);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            courseIds.Add(Convert.ToInt32(reader["course_id"]));
+                        }
+                    }
+                }
+            }
+
+            return courseIds;
+        }
+
+
         // Get all students enrolled in a course
         public Dictionary<int, (int studentId, string firstName, string lastName)> GetEnrollmentsByCourse(int courseId)
         {

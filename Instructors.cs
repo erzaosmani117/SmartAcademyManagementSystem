@@ -62,7 +62,7 @@ namespace SmartAcademyManagementSystem
                 switch (choice)
                 {
                     case "1":
-                        //CreateAssessment();
+                        CreateAssessment();
                         break;
                     case "2":
                          ViewEnrollments();  // Already planned
@@ -80,28 +80,50 @@ namespace SmartAcademyManagementSystem
                 }
             }
         }
-        //public int CreateAssessment(int courseId, string title, int maxScore)
-        //{
-        //    string query = @"INSERT INTO Assessments
-        //             (course_id, title, max_score, type)
-        //             VALUES (@courseId, @title, @maxScore, @type)
-        //             RETURNING id;";
+        public void CreateAssessment()
+        {
+            Console.Clear();
+            Console.WriteLine("📝 CREATE ASSESSMENT");
 
-        //    using (var conn = DatabaseConnection.GetConnection())
-        //    {
-        //        conn.Open();
-        //        using (var cmd = new NpgsqlCommand(query, conn))
-        //        {
-        //            cmd.Parameters.AddWithValue("courseId", courseId);
-        //            cmd.Parameters.AddWithValue("title", title);
-        //            cmd.Parameters.AddWithValue("maxScore", maxScore);
-        //            cmd.Parameters.AddWithValue("type", "regular"); // <-- default type
+            CourseService.ShowAllCourses();
+            Console.Write("Enter course ID: ");
+            if (!int.TryParse(Console.ReadLine(), out int courseId)) return;
 
-        //            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-        //            return newId;
-        //        }
-        //    }
-        //}
+            Console.Write("Title: ");
+            string title = Console.ReadLine();
+
+            Console.Write("Max score: ");
+            if (!int.TryParse(Console.ReadLine(), out int maxScore)) return;
+
+            Console.Write("Type (exam / quiz / homework): ");
+            string type = Console.ReadLine();
+
+            Console.Write("Weight percentage of this " + type + ": ");
+            if (!int.TryParse(Console.ReadLine(), out int weight_percentage)) return;
+
+            Console.Write("Assessment date (yyyy-mm-dd): ");
+            if (!DateTime.TryParse(Console.ReadLine(), out DateTime assessmentDate))
+            {
+                Console.WriteLine("❌ Invalid date format.");
+                Console.ReadKey();
+                return;
+            }
+
+            AssessmentRepository repo = new AssessmentRepository();
+            int newId = repo.AddAssessment(courseId, title, maxScore, type, weight_percentage, assessmentDate);
+
+            Courses course = CourseService.GetCourseById(courseId);
+
+            Assessments assessment = new Assessments(newId, course, title, maxScore, weight_percentage, assessmentDate);
+
+            // Add to memory for instructor immediate view
+            AssessmentService.Assessments.Add(assessment);
+
+            Console.WriteLine("✅ Assessment created successfully!");
+            Console.ReadKey();
+        }
+
+
 
 
         public void GradeStudents()

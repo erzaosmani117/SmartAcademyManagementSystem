@@ -249,6 +249,12 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
+            // ✅ If the user is a student, load enrollments
+            if (loggedInUser is Student student)
+            {
+                EnrollmentService.LoadStudentEnrollments(student);
+            }
+
             // SUCCESS
             Console.WriteLine($"Welcome {loggedInUser.FirstName}!");
             Console.ReadKey();
@@ -256,6 +262,7 @@ namespace SmartAcademyManagementSystem
             // POLYMORPHISM HAPPENS HERE
             loggedInUser.ShowMenu();
         }
+
 
     }
 }
