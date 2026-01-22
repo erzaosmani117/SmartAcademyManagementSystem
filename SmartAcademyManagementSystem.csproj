@@ -91,7 +91,6 @@
     <Compile Include="Admin.cs" />
     <Compile Include="Assessments.cs" />
     <Compile Include="AssessmentService.cs" />
-    <Compile Include="Attendance.cs" />
     <Compile Include="Classes.cs" />
     <Compile Include="Courses.cs" />
     <Compile Include="CourseService.cs" />
@@ -105,7 +104,6 @@
     <Compile Include="EnrollmentService.cs" />
     <Compile Include="Grades.cs" />
     <Compile Include="Instructors.cs" />
-    <Compile Include="Payments.cs" />
     <Compile Include="PaymentService.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
