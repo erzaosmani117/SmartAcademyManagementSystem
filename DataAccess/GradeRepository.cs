@@ -1,52 +1,37 @@
-﻿using System;
+﻿using Npgsql;
+using System;
 using System.Collections.Generic;
-using Npgsql;
 
 namespace SmartAcademyManagementSystem.DataAccess
 {
     class GradeRepository
     {
-        public void AddOrUpdateGrade(int enrollmentId, int assessmentId, int score)
-        {
-            var enrollment = EnrollmentService.AllEnrollments.Find(e => e.EnrollmentId == enrollmentId);
-            var assessment = AssessmentService.Assessments.Find(a => a.AssessmentId == assessmentId);
-
-            if (enrollment == null || assessment == null)
-            {
-                Console.WriteLine("Error: Enrollment or Assessment not found in memory.");
-                return;
-            }
-
-            Grades grade = new Grades(enrollment, assessment, score);
-            AddOrUpdateGrade(grade);
-        }
-
-        public void AddOrUpdateGrade(Grades grade)
+        /// <summary>
+        /// Add or update a grade for a student in an assessment.
+        /// </summary>
+        public void AddOrUpdateGrade(int enrollmentId, int assessmentId, int? score)
         {
             try
             {
                 string query = @"
                     INSERT INTO Grades (enrollment_id, assessment_id, score, graded_date)
                     VALUES (@enrollmentId, @assessmentId, @score, @gradedDate)
-                    ON CONFLICT (enrollment_id, assessment_id)
-                    DO UPDATE SET score = @score, graded_date = @gradedDate;";
+                    ON CONFLICT (enrollment_id, assessment_id) 
+                    DO UPDATE SET score = EXCLUDED.score, graded_date = EXCLUDED.graded_date;";
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
                     conn.Open();
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("enrollmentId", grade.Enrollment.EnrollmentId);
-                        cmd.Parameters.AddWithValue("assessmentId", grade.Assessment.AssessmentId);
-                        cmd.Parameters.AddWithValue("score", grade.Score);
-                        cmd.Parameters.AddWithValue("gradedDate", grade.GradedDate);
+                        cmd.Parameters.AddWithValue("enrollmentId", enrollmentId);
+                        cmd.Parameters.AddWithValue("assessmentId", assessmentId);
+                        cmd.Parameters.AddWithValue("score", score ?? 0); // store 0 if null
+                        cmd.Parameters.AddWithValue("gradedDate", DateTime.Now.Date);
 
                         cmd.ExecuteNonQuery();
                     }
                 }
-
-                // Update in-memory dictionary
-                grade.Enrollment.Grades[grade.Assessment] = grade.Score;
             }
             catch (Exception ex)
             {
@@ -54,74 +39,66 @@ namespace SmartAcademyManagementSystem.DataAccess
             }
         }
 
+        /// <summary>
+        /// Get all grades for a specific enrollment.
+        /// </summary>
         public List<Grades> GetGradesByEnrollment(int enrollmentId)
-        {
-            var grades = new List<Grades>();
-            string query = @"
-                SELECT g.id AS grade_id, g.enrollment_id, g.assessment_id, g.score, g.graded_date
-                FROM Grades g
-                WHERE g.enrollment_id = @enrollmentId;";
-
-            using (var conn = DatabaseConnection.GetConnection())
-            {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("enrollmentId", enrollmentId);
-                    using (var reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            int gradeId = Convert.ToInt32(reader["grade_id"]);
-                            int assessmentId = Convert.ToInt32(reader["assessment_id"]);
-                            int score = Convert.ToInt32(reader["score"]);
-                            DateTime gradedDate = Convert.ToDateTime(reader["graded_date"]);
-
-                            Enrollments enrollment = EnrollmentService.AllEnrollments.Find(e => e.EnrollmentId == enrollmentId);
-                            Assessments assessment = AssessmentService.Assessments.Find(a => a.AssessmentId == assessmentId);
-
-                            if (enrollment != null && assessment != null)
-                                grades.Add(new Grades(gradeId, enrollment, assessment, score, gradedDate));
-                        }
-                    }
-                }
-            }
-            return grades;
-        }
-
-        public List<Grades> GetGradesByStudent(int studentId)
         {
             var grades = new List<Grades>();
 
             try
             {
                 string query = @"
-                    SELECT g.id AS grade_id, g.enrollment_id, g.assessment_id, g.score, g.graded_date
+                    SELECT g.id AS grade_id, g.enrollment_id, g.assessment_id, g.score, g.graded_date,
+                           a.id AS assessment_id, a.title, a.max_score, a.type, a.weight_percentage, a.assessment_date, a.course_id
                     FROM Grades g
-                    JOIN Enrollments e ON g.enrollment_id = e.id
-                    WHERE e.student_id = @studentId;";
+                    JOIN Assessments a ON g.assessment_id = a.id
+                    WHERE g.enrollment_id = @enrollmentId;";
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
                     conn.Open();
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("studentId", studentId);
+                        cmd.Parameters.AddWithValue("enrollmentId", enrollmentId);
+
                         using (var reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
-                                int gradeId = Convert.ToInt32(reader["grade_id"]);
-                                int enrollmentId = Convert.ToInt32(reader["enrollment_id"]);
-                                int assessmentId = Convert.ToInt32(reader["assessment_id"]);
-                                int score = Convert.ToInt32(reader["score"]);
-                                DateTime gradedDate = Convert.ToDateTime(reader["graded_date"]);
+                                // Build Assessment object using constructor
+                                var assessment = new Assessments(
+                                       Convert.ToInt32(reader["assessment_id"]),                  // id
+    null,                                                      // Course object (link later if needed)
+    reader["title"].ToString(),                                 // title
+    Convert.ToInt32(reader["max_score"]),                       // maxScore
+    reader["weight_percentage"] == DBNull.Value
+        ? 0
+        : Convert.ToDecimal(reader["weight_percentage"]),      // WeightPercentage
+    reader["assessment_date"] == DBNull.Value
+        ? DateTime.Now.Date
+        : Convert.ToDateTime(reader["assessment_date"]),       // AssessmentDate
+    reader["type"] == DBNull.Value
+        ? "Unknown"
+        : reader["type"].ToString() // assessmentDate
+                                );
 
-                                Enrollments enrollment = EnrollmentService.AllEnrollments.Find(e => e.EnrollmentId == enrollmentId);
-                                Assessments assessment = AssessmentService.Assessments.Find(a => a.AssessmentId == assessmentId);
+                                // Build Enrollment placeholder (we can fill Enrollment object later)
+                                var enrollment = new Enrollments(null, null, "LoadedFromDB")
+                                {
+                                    Id = enrollmentId // match your Enrollments class property
+                                };
 
-                                if (enrollment != null && assessment != null)
-                                    grades.Add(new Grades(gradeId, enrollment, assessment, score, gradedDate));
+                                // Build Grade object
+                                var grade = new Grades(
+                                    Convert.ToInt32(reader["grade_id"]), // grade id
+                                    enrollment,
+                                    assessment,
+                                    reader["score"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["score"]),
+                                    Convert.ToDateTime(reader["graded_date"])
+                                );
+
+                                grades.Add(grade);
                             }
                         }
                     }
@@ -129,7 +106,7 @@ namespace SmartAcademyManagementSystem.DataAccess
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error retrieving grades for student {studentId}: {ex.Message}");
+                Console.WriteLine($"Error retrieving grades for enrollment {enrollmentId}: {ex.Message}");
             }
 
             return grades;

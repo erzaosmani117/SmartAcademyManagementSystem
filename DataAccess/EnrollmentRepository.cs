@@ -7,7 +7,7 @@ namespace SmartAcademyManagementSystem.DataAccess
     class EnrollmentRepository
     {
         /// <summary>
-        /// Add a new enrollment and return its enrollment_id.
+        /// Add a new enrollment and return its id.
         /// </summary>
         public int AddEnrollmentAndGetId(int studentId, int courseId)
         {
@@ -19,7 +19,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                     INSERT INTO Enrollments (student_id, course_id, enrollment_date)
                     VALUES (@studentId, @courseId, @enrollmentDate)
                     ON CONFLICT (student_id, course_id) DO NOTHING
-                    RETURNING id AS enrollment_id;"; // alias id to enrollment_id
+                    RETURNING id;"; // <-- changed to id
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -45,7 +45,7 @@ namespace SmartAcademyManagementSystem.DataAccess
         }
 
         /// <summary>
-        /// Get all enrollments for a student (enrollment_id → course_id)
+        /// Get all enrollments for a student (id → course_id)
         /// </summary>
         public Dictionary<int, int> GetEnrollmentsByStudent(int studentId)
         {
@@ -53,7 +53,10 @@ namespace SmartAcademyManagementSystem.DataAccess
 
             try
             {
-                string query = @"SELECT id AS enrollment_id, course_id FROM Enrollments WHERE student_id = @studentId";
+                string query = @"
+                    SELECT e.id, e.course_id
+                    FROM Enrollments e
+                    WHERE e.student_id = @studentId;"; // <-- id
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -61,11 +64,12 @@ namespace SmartAcademyManagementSystem.DataAccess
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("studentId", studentId);
+
                         using (var reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
-                                int enrollmentId = Convert.ToInt32(reader["enrollment_id"]);
+                                int enrollmentId = Convert.ToInt32(reader["id"]); // <-- id
                                 int courseId = Convert.ToInt32(reader["course_id"]);
                                 enrollments[enrollmentId] = courseId;
                             }
@@ -81,7 +85,9 @@ namespace SmartAcademyManagementSystem.DataAccess
             return enrollments;
         }
 
-        // Optional: get all students in a course (enrollment_id → student info)
+        /// <summary>
+        /// Get all students enrolled in a course (id → student info)
+        /// </summary>
         public Dictionary<int, (int studentId, string firstName, string lastName)> GetEnrollmentsByCourse(int courseId)
         {
             var result = new Dictionary<int, (int, string, string)>();
@@ -89,11 +95,11 @@ namespace SmartAcademyManagementSystem.DataAccess
             try
             {
                 string query = @"
-                    SELECT e.id AS enrollment_id, s.student_id, u.first_name, u.last_name
+                    SELECT e.id, s.student_id, u.first_name, u.last_name
                     FROM Enrollments e
                     JOIN Students s ON e.student_id = s.student_id
-                    JOIN Users u ON s.user_id = u.id
-                    WHERE e.course_id = @courseId";
+                    JOIN Users u ON s.student_id = u.user_id
+                    WHERE e.course_id = @courseId;"; // <-- id
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -106,7 +112,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                         {
                             while (reader.Read())
                             {
-                                int enrollmentId = Convert.ToInt32(reader["enrollment_id"]);
+                                int enrollmentId = Convert.ToInt32(reader["id"]); // <-- id
                                 int studentId = Convert.ToInt32(reader["student_id"]);
                                 string firstName = reader["first_name"].ToString();
                                 string lastName = reader["last_name"].ToString();

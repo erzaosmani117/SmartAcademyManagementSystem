@@ -11,10 +11,12 @@ namespace SmartAcademyManagementSystem.DataAccess
         {
             try
             {
-                string query = @"INSERT INTO Assessments
-                                 (course_id, title, max_score, type, weight_percentage, assessment_date)
-                                 VALUES (@courseId, @title, @maxScore, @type, @weight_percentage, @assessmentDate)
-                                 RETURNING id;";
+                string query = @"
+                    INSERT INTO Assessments
+                        (course_id, title, max_score, type, weight_percentage, assessment_date)
+                    VALUES 
+                        (@courseId, @title, @maxScore, @type, @weight_percentage, @assessmentDate)
+                    RETURNING id;";
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -45,9 +47,10 @@ namespace SmartAcademyManagementSystem.DataAccess
             List<Assessments> list = new List<Assessments>();
             try
             {
-                string query = @"SELECT id, title, max_score, weight_percentage, assessment_date
-                                 FROM Assessments
-                                 WHERE course_id = @courseId;";
+                string query = @"
+                    SELECT id, course_id, title, max_score, type, weight_percentage, assessment_date
+                    FROM Assessments
+                    WHERE course_id = @courseId;";
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -55,18 +58,24 @@ namespace SmartAcademyManagementSystem.DataAccess
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("courseId", courseId);
+
                         using (var reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
                                 int id = Convert.ToInt32(reader["id"]);
+                                int courseIdFromDb = Convert.ToInt32(reader["course_id"]);
                                 string title = reader["title"].ToString();
                                 int maxScore = Convert.ToInt32(reader["max_score"]);
-                                int weight_percentage = Convert.ToInt32(reader["weight_percentage"]);
+                                string type = reader["type"].ToString();
+                                int weightPercentage = Convert.ToInt32(reader["weight_percentage"]);
                                 DateTime assessmentDate = Convert.ToDateTime(reader["assessment_date"]);
 
-                                Courses course = CourseService.GetCourseById(courseId);
-                                list.Add(new Assessments(id, course, title, maxScore, weight_percentage, assessmentDate));
+                                // Get course object from DB using course ID from query
+                                Courses course = CourseService.GetCourseById(courseIdFromDb);
+
+                                // Create Assessment object
+                                list.Add(new Assessments(id, course, title, maxScore, weightPercentage, assessmentDate, type));
                             }
                         }
                     }
@@ -74,7 +83,7 @@ namespace SmartAcademyManagementSystem.DataAccess
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error loading assessments: {ex.Message}");
+                Console.WriteLine($"❌ Error loading assessments for course {courseId}: {ex.Message}");
             }
 
             return list;
@@ -86,8 +95,9 @@ namespace SmartAcademyManagementSystem.DataAccess
             List<Assessments> list = new List<Assessments>();
             try
             {
-                string query = @"SELECT id, course_id, title, max_score, weight_percentage, assessment_date
-                                 FROM Assessments;";
+                string query = @"
+                    SELECT id, course_id, title, max_score, type, weight_percentage, assessment_date
+                    FROM Assessments;";
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -98,14 +108,16 @@ namespace SmartAcademyManagementSystem.DataAccess
                         while (reader.Read())
                         {
                             int id = Convert.ToInt32(reader["id"]);
-                            int courseId = Convert.ToInt32(reader["course_id"]);
+                            int courseIdFromDb = Convert.ToInt32(reader["course_id"]);
                             string title = reader["title"].ToString();
                             int maxScore = Convert.ToInt32(reader["max_score"]);
-                            int weight_percentage = Convert.ToInt32(reader["weight_percentage"]);
+                            string type = reader["type"].ToString();
+                            int weightPercentage = Convert.ToInt32(reader["weight_percentage"]);
                             DateTime assessmentDate = Convert.ToDateTime(reader["assessment_date"]);
 
-                            Courses course = CourseService.GetCourseById(courseId);
-                            list.Add(new Assessments(id, course, title, maxScore, weight_percentage, assessmentDate));
+                            Courses course = CourseService.GetCourseById(courseIdFromDb);
+
+                            list.Add(new Assessments(id, course, title, maxScore, weightPercentage, assessmentDate, type));
                         }
                     }
                 }

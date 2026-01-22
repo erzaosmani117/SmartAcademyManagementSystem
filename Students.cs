@@ -119,6 +119,7 @@ namespace SmartAcademyManagementSystem
             Console.Clear();
             Console.WriteLine("=== MY GRADES ===");
 
+            // Load latest grades from DB
             EnrollmentService.LoadStudentEnrollments(this);
 
             if (Enrollments.Count == 0)
@@ -139,6 +140,7 @@ namespace SmartAcademyManagementSystem
                 {
                     foreach (var kvp in enrollment.Grades)
                     {
+                        // kvp.Key = Assessment object
                         Console.WriteLine($"  Assessment: {kvp.Key.Title} | Score: {kvp.Value} / {kvp.Key.MaxScore}");
                     }
                 }
@@ -147,6 +149,7 @@ namespace SmartAcademyManagementSystem
             Console.WriteLine("\nPress any key to continue...");
             Console.ReadKey();
         }
+
 
 
         public void SeeAssessments()
@@ -163,21 +166,14 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
-            int courseIndex = 1;
-            foreach (var e in Enrollments)
-            {
-                Console.WriteLine($"{courseIndex}. {e.Course.Title}");
-                courseIndex++;
-            }
+            for (int i = 0; i < Enrollments.Count; i++)
+                Console.WriteLine($"{i + 1}. {Enrollments[i].Course.Title}");
 
             Console.Write("Select a course to view assessments (0 to cancel): ");
-            if (!int.TryParse(Console.ReadLine(), out int selectedCourseIndex)
-                || selectedCourseIndex < 1
-                || selectedCourseIndex > Enrollments.Count)
+            if (!int.TryParse(Console.ReadLine(), out int courseIndex) || courseIndex < 1 || courseIndex > Enrollments.Count)
                 return;
 
-            var enrollment = Enrollments[selectedCourseIndex - 1];
-
+            var enrollment = Enrollments[courseIndex - 1];
             var courseAssessments = AssessmentService.GetAssessmentsByCourse(enrollment.Course);
 
             if (courseAssessments.Count == 0)
@@ -187,34 +183,28 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
-            int assessIndex = 1;
-            foreach (var a in courseAssessments)
-            {
-                Console.WriteLine($"{assessIndex}. {a.Title} (Max Score: {a.MaxScore})");
-                assessIndex++;
-            }
+            for (int i = 0; i < courseAssessments.Count; i++)
+                Console.WriteLine($"{i + 1}. {courseAssessments[i].Title} (Max Score: {courseAssessments[i].MaxScore})");
 
             Console.Write("Select an assessment to take (0 to cancel): ");
-            if (!int.TryParse(Console.ReadLine(), out int selectedAssessIndex)
-                || selectedAssessIndex < 1
-                || selectedAssessIndex > courseAssessments.Count)
+            if (!int.TryParse(Console.ReadLine(), out int assessIndex) || assessIndex < 1 || assessIndex > courseAssessments.Count)
                 return;
 
-            var selectedAssessment = courseAssessments[selectedAssessIndex - 1];
+            var selectedAssessment = courseAssessments[assessIndex - 1];
 
+            // Insert grade with score = 0 as placeholder
             GradeRepository gradeRepo = new GradeRepository();
-
-            // Insert in DB with score = -1 if not already exists
-            var enrollmentObj = enrollment; // already the Enrollment object
-            gradeRepo.AddOrUpdateGrade(enrollmentObj.EnrollmentId, selectedAssessment.AssessmentId, -1);
+            gradeRepo.AddOrUpdateGrade(enrollment.Id, selectedAssessment.AssessmentId, 0);
 
             // Update in-memory dictionary
             if (!enrollment.Grades.ContainsKey(selectedAssessment))
-                enrollment.Grades[selectedAssessment] = -1;
+                enrollment.Grades[selectedAssessment] = 0;
 
             Console.WriteLine($"You are now taking '{selectedAssessment.Title}' for {enrollment.Course.Title}.");
             Console.WriteLine("Press any key to continue...");
             Console.ReadKey();
         }
+
+
     }
 }

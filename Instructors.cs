@@ -75,8 +75,7 @@ namespace SmartAcademyManagementSystem
                     Console.WriteLine($"{i + 1}. {studentList[i].firstName} {studentList[i].lastName}");
 
                 Console.Write("Select a student to grade (0 to cancel): ");
-                if (!int.TryParse(Console.ReadLine(), out int studentIndex) ||
-                    studentIndex < 1 || studentIndex > studentList.Count)
+                if (!int.TryParse(Console.ReadLine(), out int studentIndex) || studentIndex < 1 || studentIndex > studentList.Count)
                     return;
 
                 var selectedStudentInfo = studentList[studentIndex - 1];
@@ -94,16 +93,14 @@ namespace SmartAcademyManagementSystem
                     Console.WriteLine($"{i + 1}. {assessments[i].Title} (Max Score: {assessments[i].MaxScore})");
 
                 Console.Write("Select an assessment to grade (0 to cancel): ");
-                if (!int.TryParse(Console.ReadLine(), out int assessIndex) ||
-                    assessIndex < 1 || assessIndex > assessments.Count)
+                if (!int.TryParse(Console.ReadLine(), out int assessIndex) || assessIndex < 1 || assessIndex > assessments.Count)
                     return;
 
                 var selectedAssessment = assessments[assessIndex - 1];
 
-                // Enter score as int
+                // Enter score as decimal (0 to MaxScore)
                 Console.Write($"Enter score (0 to {selectedAssessment.MaxScore}): ");
-                if (!int.TryParse(Console.ReadLine(), out int score) ||
-                    score < 0 || score > selectedAssessment.MaxScore)
+                if (!int.TryParse(Console.ReadLine(), out int score) || score < 0 || score > selectedAssessment.MaxScore)
                 {
                     Console.WriteLine("Invalid score.");
                     Console.ReadKey();
@@ -117,7 +114,14 @@ namespace SmartAcademyManagementSystem
                 if (enrollmentObj != null)
                 {
                     GradeRepository gradeRepo = new GradeRepository();
-                    gradeRepo.AddOrUpdateGrade(enrollmentObj.EnrollmentId, selectedAssessment.AssessmentId, score);
+                    // Use enrollment.Id (database matches current schema)
+                    gradeRepo.AddOrUpdateGrade(enrollmentObj.Id, selectedAssessment.AssessmentId, score);
+
+                    // Update in-memory dictionary
+                    if (!enrollmentObj.Grades.ContainsKey(selectedAssessment))
+                        enrollmentObj.Grades[selectedAssessment] = score;
+                    else
+                        enrollmentObj.Grades[selectedAssessment] = score;
                 }
 
                 Console.WriteLine($"✅ {selectedStudentInfo.firstName} {selectedStudentInfo.lastName} graded {score}/{selectedAssessment.MaxScore} for {selectedAssessment.Title}.");
@@ -129,6 +133,8 @@ namespace SmartAcademyManagementSystem
                 Console.ReadKey();
             }
         }
+
+
 
 
 
@@ -208,7 +214,7 @@ namespace SmartAcademyManagementSystem
 
             Courses course = CourseService.GetCourseById(courseId);
 
-            Assessments assessment = new Assessments(newId, course, title, maxScore, weight_percentage, assessmentDate);
+            Assessments assessment = new Assessments(newId, course, title, maxScore, weight_percentage, assessmentDate, type);
 
             // Add to memory for instructor immediate view
             AssessmentService.Assessments.Add(assessment);

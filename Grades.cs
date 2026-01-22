@@ -5,16 +5,16 @@ namespace SmartAcademyManagementSystem
 {
     class Grades
     {
-        public int GradeId { get; set; }
+        public int Id { get; set; }  // matches the database column 'id'
         public Enrollments Enrollment { get; set; }
         public Assessments Assessment { get; set; }
         public int? Score { get; set; }  // nullable
         public DateTime GradedDate { get; set; }
 
         // Constructor for loading from DB
-        public Grades(int gradeId, Enrollments enrollment, Assessments assessment, int score, DateTime gradedDate)
+        public Grades(int id, Enrollments enrollment, Assessments assessment, int? score, DateTime gradedDate)
         {
-            GradeId = gradeId;
+            Id = id;
             Enrollment = enrollment;
             Assessment = assessment;
             Score = score;
@@ -22,7 +22,7 @@ namespace SmartAcademyManagementSystem
         }
 
         // Constructor for creating new grade
-        public Grades(Enrollments enrollment, Assessments assessment, int score)
+        public Grades(Enrollments enrollment, Assessments assessment, int? score)
         {
             Enrollment = enrollment;
             Assessment = assessment;

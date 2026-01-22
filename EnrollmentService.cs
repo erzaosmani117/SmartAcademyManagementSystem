@@ -6,7 +6,6 @@ using System.Linq;
 
 static class EnrollmentService
 {
-    // Optional in-memory cache
     public static readonly List<Enrollments> AllEnrollments = new List<Enrollments>();
 
     /// <summary>
@@ -21,9 +20,7 @@ static class EnrollmentService
             Console.WriteLine("│         ENROLL IN COURSE         │");
             Console.WriteLine("└──────────────────────────────────┘");
 
-            // Show available courses
             CourseService.ShowAllCourses();
-
             Console.Write("Select course ID: ");
             if (!int.TryParse(Console.ReadLine(), out int courseId))
                 return;
@@ -36,7 +33,6 @@ static class EnrollmentService
                 return;
             }
 
-            // Check if already enrolled
             bool alreadyEnrolled = student.Enrollments.Any(e => e.Course.CourseId == course.CourseId);
             if (alreadyEnrolled)
             {
@@ -45,11 +41,9 @@ static class EnrollmentService
                 return;
             }
 
-            // Choose payment
             string paymentMethod = PaymentService.ChoosePaymentMethod(course.Price);
             if (paymentMethod == null) return;
 
-            // Add to database first to get enrollment_id
             EnrollmentRepository repo = new EnrollmentRepository();
             int enrollmentId = repo.AddEnrollmentAndGetId(student.UserId, course.CourseId);
 
@@ -60,13 +54,11 @@ static class EnrollmentService
                 return;
             }
 
-            // Create enrollment object
             Enrollments enrollment = new Enrollments(student, course, paymentMethod)
             {
-                EnrollmentId = enrollmentId
+                Id = enrollmentId // <-- assign Id, not EnrollmentId
             };
 
-            // Add to memory
             AllEnrollments.Add(enrollment);
             student.Enrollments.Add(enrollment);
 
@@ -82,50 +74,42 @@ static class EnrollmentService
 
     /// <summary>
     /// Load all enrollments and grades for a student from database.
-    /// This should be called immediately after login.
     /// </summary>
     public static void LoadStudentEnrollments(Student student)
     {
         try
         {
             EnrollmentRepository enrollmentRepo = new EnrollmentRepository();
-            // Get enrollment IDs for this student (not just course IDs)
             var enrollmentRecords = enrollmentRepo.GetEnrollmentsByStudent(student.UserId);
 
-            // Clear old enrollments
             student.Enrollments.Clear();
-
             GradeRepository gradeRepo = new GradeRepository();
 
-            var enrollmentsDict = enrollmentRepo.GetEnrollmentsByStudent(student.UserId);
-
-            foreach (var record in enrollmentsDict)
+            foreach (var record in enrollmentRecords)
             {
                 int enrollmentId = record.Key;
                 int courseId = record.Value;
 
-                Courses course = CourseService.GetCourseById(courseId); // pass the integer courseId
+                Courses course = CourseService.GetCourseById(courseId);
                 if (course == null) continue;
 
-                var enrollment = new Enrollments(student, course, "LoadedFromDB");
+                var enrollment = new Enrollments(student, course, "LoadedFromDB")
+                {
+                    Id = enrollmentId // <-- assign Id
+                };
 
-                // Load grades for this enrollment
-                var gradesFromDB = gradeRepo.GetGradesByEnrollment(enrollmentId); // NOTE: pass enrollmentId now
+                var gradesFromDB = gradeRepo.GetGradesByEnrollment(enrollmentId);
 
                 foreach (var g in gradesFromDB)
                 {
-                    // g is already a Grades object
-                    var assessment = g.Assessment; // directly use the object reference
-
-                    if (assessment != null)
-                        enrollment.Grades[assessment] = (int)g.Score; // cast decimal to int if needed
+                    if (g.Assessment != null && g.Score >= 0)
+                        enrollment.Grades[g.Assessment] = (int)g.Score;
                 }
 
                 student.Enrollments.Add(enrollment);
 
-                // Ensure enrollment is not duplicated in memory
-                if (!AllEnrollments.Exists(e => e.Student == student && e.Course == course))
-                    AllEnrollments.Add(enrollment);
+                if (!EnrollmentService.AllEnrollments.Exists(e => e.Student == student && e.Course.CourseId == course.CourseId))
+                    EnrollmentService.AllEnrollments.Add(enrollment);
             }
         }
         catch (Exception ex)
