@@ -238,5 +238,81 @@ namespace SmartAcademyManagementSystem.DataAccess
 
             return user;
         }
+
+        public Users GetUserByEmail(string email)
+        {
+            try
+            {
+                string query = @"SELECT id, first_name, last_name, email, password, role
+                                 FROM Users
+                                 WHERE email = @Email;";
+
+                using (var conn = DatabaseConnection.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("Email", email);
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                string role = reader["role"].ToString();
+
+                                // Build user object based on role
+                                switch (role.ToLower())
+                                {
+                                    case "student":
+                                        return new Student(
+                                            Convert.ToInt32(reader["id"]),
+                                            reader["first_name"].ToString(),
+                                            reader["last_name"].ToString(),
+                                            reader["email"].ToString(),
+                                            reader["password"].ToString(),
+                                            "", // address (optional here)
+                                            null, // birthDate
+                                            DateTime.Now // enrollmentDate placeholder
+                                        );
+
+                                    case "instructor":
+                                        return new Instructors(
+                                            Convert.ToInt32(reader["id"]),
+                                            reader["first_name"].ToString(),
+                                            reader["last_name"].ToString(),
+                                            reader["email"].ToString(),
+                                            reader["password"].ToString(),
+                                            "", // address placeholder
+                                            DateTime.Now, // hireDate placeholder
+                                            "", // specialization
+                                            0 // salary placeholder
+                                        );
+
+                                    case "admin":
+                                        return new Admin(
+                                            Convert.ToInt32(reader["id"]),
+                                            reader["first_name"].ToString(),
+                                            reader["last_name"].ToString(),
+                                            reader["email"].ToString(),
+                                            reader["password"].ToString()
+                                        );
+
+                                    default:
+                                        return null;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error checking email in DB: {ex.Message}");
+            }
+
+            return null;
+        }
+
+
     }
 }

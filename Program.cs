@@ -38,7 +38,7 @@ namespace SmartAcademyManagementSystem
                     switch (input)
                     {
                         case "1":
-                            CourseService.ShowAllCourses();
+                            ShowCoursesSimple();
                             break;
                         case "2":
                             CreateAccount();
@@ -62,6 +62,41 @@ namespace SmartAcademyManagementSystem
                     Console.WriteLine("Press any key to return to main menu.");
                     Console.ReadKey();
                 }
+            }
+        }
+
+        static void ShowCoursesSimple()
+        {
+            try
+            {
+                CourseRepository repo = new CourseRepository();
+                var courses = repo.GetAllCourses();
+
+                Console.Clear();
+                Console.WriteLine("===== AVAILABLE COURSES =====\n");
+
+                if (courses.Count == 0)
+                {
+                    Console.WriteLine("No courses available.");
+                }
+                else
+                {
+                    int index = 1;
+                    foreach (var course in courses)
+                    {
+                        //Console.Write($"{index}. ");
+                        course.ShowDetails();
+                        index++;
+                    }
+                }
+
+                Console.WriteLine("\nPress any key to return...");
+                Console.ReadKey(); // <- this makes it stay on screen
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading courses: {ex.Message}");
+                Console.ReadKey(); // <- pause even on error
             }
         }
 
@@ -156,6 +191,16 @@ namespace SmartAcademyManagementSystem
         {
             try
             {
+                // Check if email already exists in memory or DB
+                UserRepository userRepo = new UserRepository();
+                if (users.Any(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)) ||
+                    userRepo.GetUserByEmail(email) != null)
+                {
+                    Console.WriteLine("❌ This email is already registered. Try logging in.");
+                    Console.ReadKey();
+                    return;
+                }
+
                 Console.Write("Address: ");
                 string address = Console.ReadLine();
 
@@ -179,11 +224,9 @@ namespace SmartAcademyManagementSystem
                 );
 
                 users.Add(student);
-
-                UserRepository userRepo = new UserRepository();
                 userRepo.AddUser(student);
 
-                Console.WriteLine($"Student account created successfully! ID: {student.UserId}");
+                Console.WriteLine($"✅ Student account created successfully! ID: {student.UserId}");
                 Console.ReadKey();
             }
             catch (Exception ex)
@@ -197,6 +240,16 @@ namespace SmartAcademyManagementSystem
         {
             try
             {
+                // Check if email already exists
+                UserRepository userRepo = new UserRepository();
+                if (users.Any(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)) ||
+                    userRepo.GetUserByEmail(email) != null)
+                {
+                    Console.WriteLine("❌ This email is already registered. Try logging in.");
+                    Console.ReadKey();
+                    return;
+                }
+
                 Console.Write("Address: ");
                 string address = Console.ReadLine();
 
@@ -229,11 +282,9 @@ namespace SmartAcademyManagementSystem
                 );
 
                 users.Add(instructor);
-
-                UserRepository userRepo = new UserRepository();
                 userRepo.AddUser(instructor);
 
-                Console.WriteLine($"Instructor account created successfully! ID: {instructor.UserId}");
+                Console.WriteLine($"✅ Instructor account created successfully! ID: {instructor.UserId}");
                 Console.ReadKey();
             }
             catch (Exception ex)
@@ -247,6 +298,16 @@ namespace SmartAcademyManagementSystem
         {
             try
             {
+                // Check if email already exists
+                UserRepository userRepo = new UserRepository();
+                if (users.Any(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)) ||
+                    userRepo.GetUserByEmail(email) != null)
+                {
+                    Console.WriteLine("❌ This email is already registered. Try logging in.");
+                    Console.ReadKey();
+                    return;
+                }
+
                 Admin admin = new Admin(
                     nextUserId++,
                     firstName,
@@ -256,11 +317,9 @@ namespace SmartAcademyManagementSystem
                 );
 
                 users.Add(admin);
-
-                UserRepository userRepo = new UserRepository();
                 userRepo.AddUser(admin);
 
-                Console.WriteLine("Admin account created successfully!");
+                Console.WriteLine("✅ Admin account created successfully!");
                 Console.ReadKey();
             }
             catch (Exception ex)
@@ -269,6 +328,7 @@ namespace SmartAcademyManagementSystem
                 Console.ReadKey();
             }
         }
+
 
         static void Login()
         {

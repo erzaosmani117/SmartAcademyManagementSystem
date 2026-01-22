@@ -32,6 +32,7 @@ namespace SmartAcademyManagementSystem
             catch (Exception ex)
             {
                 Console.WriteLine($"Error retrieving courses: {ex.Message}");
+                Console.ReadKey(); // ✅ pause even on error
             }
         }
 
