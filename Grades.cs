@@ -1,12 +1,38 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using SmartAcademyManagementSystem;
+using System;
 
 namespace SmartAcademyManagementSystem
 {
     class Grades
     {
+        public int GradeId { get; set; }
+        public Enrollments Enrollment { get; set; }
+        public Assessments Assessment { get; set; }
+        public int? Score { get; set; }  // nullable
+        public DateTime GradedDate { get; set; }
+
+        // Constructor for loading from DB
+        public Grades(int gradeId, Enrollments enrollment, Assessments assessment, int score, DateTime gradedDate)
+        {
+            GradeId = gradeId;
+            Enrollment = enrollment;
+            Assessment = assessment;
+            Score = score;
+            GradedDate = gradedDate;
+        }
+
+        // Constructor for creating new grade
+        public Grades(Enrollments enrollment, Assessments assessment, int score)
+        {
+            Enrollment = enrollment;
+            Assessment = assessment;
+            Score = score;
+            GradedDate = DateTime.Now.Date;
+        }
+
+        public void ShowDetails()
+        {
+            Console.WriteLine($"Assessment: {Assessment.Title} | Student: {Enrollment.Student.FirstName} {Enrollment.Student.LastName} | Score: {Score} | Date: {GradedDate:yyyy-MM-dd}");
+        }
     }
 }

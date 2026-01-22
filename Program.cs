@@ -285,6 +285,7 @@ namespace SmartAcademyManagementSystem
                 Console.Write("Password: ");
                 string password = ReadPassword();
 
+
                 UserRepository userRepo = new UserRepository();
                 Users loggedInUser = userRepo.GetUserByEmailPassword(email, password);
 

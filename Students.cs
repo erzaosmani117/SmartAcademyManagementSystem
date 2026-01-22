@@ -1,5 +1,7 @@
-﻿using System;
+﻿using SmartAcademyManagementSystem.DataAccess;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SmartAcademyManagementSystem
 {
@@ -10,20 +12,19 @@ namespace SmartAcademyManagementSystem
         public DateTime EnrollmentDate { get; protected set; }
         public string Status { get; set; } = "active"; // default
 
-
-        // Stores Enrollment objects (Student-Course relationship + payment)
+        // Stores Enrollment objects (Student-Course relationship + grades)
         public List<Enrollments> Enrollments { get; private set; } = new List<Enrollments>();
 
         public Student(
-        int userId,
-        string firstName,
-        string lastName,
-        string email,
-        string password,
-        string address,
-        DateTime? birthDate,
-        DateTime enrollmentDate
-    ) : base(userId, firstName, lastName, email, password, "student")
+            int userId,
+            string firstName,
+            string lastName,
+            string email,
+            string password,
+            string address,
+            DateTime? birthDate,
+            DateTime enrollmentDate
+        ) : base(userId, firstName, lastName, email, password, "student")
         {
             Address = address;
             BirthDate = birthDate;
@@ -31,16 +32,11 @@ namespace SmartAcademyManagementSystem
                 throw new ArgumentException("Enrollment date cannot be in the future.");
             EnrollmentDate = enrollmentDate;
         }
+
         public void EnrollInCourse()
         {
             EnrollmentService.Enroll(this);
         }
-
-        public void ViewGrades()
-        {
-            Console.WriteLine("Grades feature coming soon...");
-        }
-
         public override void ShowMenu()
         {
             bool loggedIn = true;
@@ -51,7 +47,6 @@ namespace SmartAcademyManagementSystem
                 Console.WriteLine("╔════════════════════════════════════╗");
                 Console.WriteLine("║        🎓 STUDENT DASHBOARD        ║");
                 Console.WriteLine("╚════════════════════════════════════╝");
-
                 Console.WriteLine();
                 Console.WriteLine("┌──────────────────────────────────┐");
                 Console.WriteLine("│    1. 📚 Enroll in Course        │");
@@ -68,16 +63,16 @@ namespace SmartAcademyManagementSystem
                 switch (choice)
                 {
                     case "1":
-                        EnrollInCourse(); // Handles payment & enrollment
+                        EnrollInCourse();
                         break;
                     case "2":
-                        ShowMyCourses(); // Shows courses student is enrolled in
+                        ShowMyCourses();
                         break;
                     case "3":
-                        SeeAssessments(); // Shows assessments per course & mark as taken
+                        SeeAssessments();
                         break;
                     case "4":
-                       ShowGrades(); // Show actual grades assigned by instructor
+                        SeeMyGrades();
                         break;
                     case "5":
                         loggedIn = false;
@@ -89,25 +84,70 @@ namespace SmartAcademyManagementSystem
                 }
             }
         }
+
         private void ShowMyCourses()
         {
             Console.Clear();
             Console.WriteLine("┌──────────────────────────────────┐");
             Console.WriteLine("│           MY COURSES             │");
             Console.WriteLine("└──────────────────────────────────┘");
+
+            EnrollmentService.LoadStudentEnrollments(this);
+
             if (Enrollments.Count == 0)
             {
                 Console.WriteLine("You are not enrolled in any courses.");
             }
             else
             {
+                int index = 1;
                 foreach (var e in Enrollments)
                 {
+                    Console.WriteLine($"{index}. {e.Course.Title}");
                     e.Course.ShowDetails();
+                    index++;
                 }
             }
+
+            Console.WriteLine();
+            Console.WriteLine("Press any key to continue...");
             Console.ReadKey();
         }
+
+        public void SeeMyGrades()
+        {
+            Console.Clear();
+            Console.WriteLine("=== MY GRADES ===");
+
+            EnrollmentService.LoadStudentEnrollments(this);
+
+            if (Enrollments.Count == 0)
+            {
+                Console.WriteLine("You are not enrolled in any courses.");
+                Console.ReadKey();
+                return;
+            }
+
+            foreach (var enrollment in Enrollments)
+            {
+                Console.WriteLine($"\nCourse: {enrollment.Course.Title}");
+                if (enrollment.Grades.Count == 0)
+                {
+                    Console.WriteLine("  No grades yet.");
+                }
+                else
+                {
+                    foreach (var kvp in enrollment.Grades)
+                    {
+                        Console.WriteLine($"  Assessment: {kvp.Key.Title} | Score: {kvp.Value} / {kvp.Key.MaxScore}");
+                    }
+                }
+            }
+
+            Console.WriteLine("\nPress any key to continue...");
+            Console.ReadKey();
+        }
+
 
         public void SeeAssessments()
         {
@@ -116,7 +156,6 @@ namespace SmartAcademyManagementSystem
             Console.WriteLine("│         MY ASSESSMENTS           │");
             Console.WriteLine("└──────────────────────────────────┘");
 
-            // Check if the student has enrollments
             if (Enrollments.Count == 0)
             {
                 Console.WriteLine("You are not enrolled in any courses.");
@@ -124,7 +163,6 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
-            // List all enrolled courses
             int courseIndex = 1;
             foreach (var e in Enrollments)
             {
@@ -140,7 +178,6 @@ namespace SmartAcademyManagementSystem
 
             var enrollment = Enrollments[selectedCourseIndex - 1];
 
-            // Get assessments for this course from DB
             var courseAssessments = AssessmentService.GetAssessmentsByCourse(enrollment.Course);
 
             if (courseAssessments.Count == 0)
@@ -150,7 +187,6 @@ namespace SmartAcademyManagementSystem
                 return;
             }
 
-            Console.WriteLine($"Assessments for {enrollment.Course.Title}:");
             int assessIndex = 1;
             foreach (var a in courseAssessments)
             {
@@ -166,52 +202,19 @@ namespace SmartAcademyManagementSystem
 
             var selectedAssessment = courseAssessments[selectedAssessIndex - 1];
 
-            // Mark that student attempted the assessment in memory
+            GradeRepository gradeRepo = new GradeRepository();
+
+            // Insert in DB with score = -1 if not already exists
+            var enrollmentObj = enrollment; // already the Enrollment object
+            gradeRepo.AddOrUpdateGrade(enrollmentObj.EnrollmentId, selectedAssessment.AssessmentId, -1);
+
+            // Update in-memory dictionary
             if (!enrollment.Grades.ContainsKey(selectedAssessment))
-            {
-                enrollment.Grades[selectedAssessment] = -1; // -1 means not graded yet
-                Console.WriteLine($"You are now taking '{selectedAssessment.Title}' for {enrollment.Course.Title}.");
-            }
-            else
-            {
-                Console.WriteLine("You have already taken this assessment.");
-            }
+                enrollment.Grades[selectedAssessment] = -1;
 
+            Console.WriteLine($"You are now taking '{selectedAssessment.Title}' for {enrollment.Course.Title}.");
             Console.WriteLine("Press any key to continue...");
             Console.ReadKey();
         }
-
-
-        public void ShowGrades()
-        {
-            Console.Clear();
-            Console.WriteLine("┌──────────────────────────────────┐");
-            Console.WriteLine("│            MY GRADES             │");
-            Console.WriteLine("└──────────────────────────────────┘");
-
-            bool anyGrades = false;
-
-            foreach (var enrollment in Enrollments)
-            {
-                if (enrollment.Grades.Count > 0)
-                {
-                    anyGrades = true;
-                    Console.WriteLine($"Course: {enrollment.Course.Title}");
-                    foreach (var g in enrollment.Grades)
-                    {
-                        string gradeText = g.Value == -1 ? "Not graded yet" : g.Value.ToString();
-                        Console.WriteLine($" - {g.Key.Title}: {gradeText} / {g.Key.MaxScore}");
-                    }
-                }
-            }
-
-            if (!anyGrades)
-                Console.WriteLine("No grades available yet.");
-
-            Console.WriteLine("Press any key to continue...");
-            Console.ReadKey();
-        }
-
     }
-
 }

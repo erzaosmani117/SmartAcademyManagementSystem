@@ -38,8 +38,100 @@ namespace SmartAcademyManagementSystem
 
         public void GradeStudent()
         {
-            Console.WriteLine("Grading student...");
+            try
+            {
+                Console.Clear();
+                Console.WriteLine("┌───────────────────────────────┐");
+                Console.WriteLine("│         GRADE A STUDENT       │");
+                Console.WriteLine("└───────────────────────────────┘");
+
+                // Show all courses
+                CourseService.ShowAllCourses();
+                Console.Write("Enter course ID to grade (0 to cancel): ");
+                if (!int.TryParse(Console.ReadLine(), out int courseId) || courseId == 0)
+                    return;
+
+                Courses selectedCourse = CourseService.GetCourseById(courseId);
+                if (selectedCourse == null)
+                {
+                    Console.WriteLine("Invalid course ID.");
+                    Console.ReadKey();
+                    return;
+                }
+
+                // Get students enrolled in this course
+                EnrollmentRepository enrollmentRepo = new EnrollmentRepository();
+                var enrollments = enrollmentRepo.GetEnrollmentsByCourse(courseId);
+
+                if (enrollments.Count == 0)
+                {
+                    Console.WriteLine("No students are enrolled in this course yet.");
+                    Console.ReadKey();
+                    return;
+                }
+
+                var studentList = enrollments.Values.ToList();
+                for (int i = 0; i < studentList.Count; i++)
+                    Console.WriteLine($"{i + 1}. {studentList[i].firstName} {studentList[i].lastName}");
+
+                Console.Write("Select a student to grade (0 to cancel): ");
+                if (!int.TryParse(Console.ReadLine(), out int studentIndex) ||
+                    studentIndex < 1 || studentIndex > studentList.Count)
+                    return;
+
+                var selectedStudentInfo = studentList[studentIndex - 1];
+
+                // Show assessments
+                var assessments = AssessmentService.GetAssessmentsByCourse(selectedCourse);
+                if (assessments.Count == 0)
+                {
+                    Console.WriteLine("No assessments available for this course yet.");
+                    Console.ReadKey();
+                    return;
+                }
+
+                for (int i = 0; i < assessments.Count; i++)
+                    Console.WriteLine($"{i + 1}. {assessments[i].Title} (Max Score: {assessments[i].MaxScore})");
+
+                Console.Write("Select an assessment to grade (0 to cancel): ");
+                if (!int.TryParse(Console.ReadLine(), out int assessIndex) ||
+                    assessIndex < 1 || assessIndex > assessments.Count)
+                    return;
+
+                var selectedAssessment = assessments[assessIndex - 1];
+
+                // Enter score as int
+                Console.Write($"Enter score (0 to {selectedAssessment.MaxScore}): ");
+                if (!int.TryParse(Console.ReadLine(), out int score) ||
+                    score < 0 || score > selectedAssessment.MaxScore)
+                {
+                    Console.WriteLine("Invalid score.");
+                    Console.ReadKey();
+                    return;
+                }
+
+                // Find the enrollment object in memory
+                var enrollmentObj = EnrollmentService.AllEnrollments
+                    .Find(e => e.Student.UserId == selectedStudentInfo.studentId && e.Course.CourseId == courseId);
+
+                if (enrollmentObj != null)
+                {
+                    GradeRepository gradeRepo = new GradeRepository();
+                    gradeRepo.AddOrUpdateGrade(enrollmentObj.EnrollmentId, selectedAssessment.AssessmentId, score);
+                }
+
+                Console.WriteLine($"✅ {selectedStudentInfo.firstName} {selectedStudentInfo.lastName} graded {score}/{selectedAssessment.MaxScore} for {selectedAssessment.Title}.");
+                Console.ReadKey();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error grading student: {ex.Message}");
+                Console.ReadKey();
+            }
         }
+
+
+
         public override void ShowMenu()
         {
             bool loggedIn = true;
@@ -67,7 +159,7 @@ namespace SmartAcademyManagementSystem
                         CreateAssessment();
                         break;
                     case "2":
-                         ViewEnrollments();  // Already planned
+                        ViewEnrollments();  // Already planned
                         break;
                     case "3":
                         GradeStudents(); // We'll implement next

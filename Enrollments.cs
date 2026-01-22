@@ -1,40 +1,35 @@
-﻿using System;
+﻿using SmartAcademyManagementSystem;
 using System.Collections.Generic;
+using System;
 
-namespace SmartAcademyManagementSystem
+class Enrollments
 {
-    class Enrollments
+    public int EnrollmentId { get; set; }  // <-- add this
+
+    public Student Student { get; set; }
+    public Courses Course { get; set; }
+    public DateTime EnrollmentDate { get; set; }
+    public string PaymentMethod { get; set; }
+    public bool IsPaid { get; set; }
+
+    public Dictionary<Assessments, int?> Grades { get; set; } = new Dictionary<Assessments, int?>();
+
+    public Enrollments(Student student, Courses course, string paymentMethod)
     {
-        public Student Student { get; set; }       // Which student is enrolled
-        public Courses Course { get; set; }        // Which course the student is enrolled in
-        public DateTime EnrollmentDate { get; set; } // When the enrollment happened
-        public string PaymentMethod { get; set; }  // How the student paid
-        public bool IsPaid { get; set; }           // Whether payment is complete
-        public Dictionary<Assessments, int> Grades { get; set; } = new Dictionary<Assessments, int>();
+        Student = student;
+        Course = course;
+        PaymentMethod = paymentMethod;
+        EnrollmentDate = DateTime.Now;
+        IsPaid = true;
+    }
 
-        // ✅ Constructor used when student enrolls from console
-        public Enrollments(Student student, Courses course, string paymentMethod)
-        {
-            Student = student;
-            Course = course;
-            PaymentMethod = paymentMethod;
-            EnrollmentDate = DateTime.Now;
-            IsPaid = true;
-        }
-
-        // ✅ Constructor used when loading from database
-        public Enrollments(
-            Student student,
-            Courses course,
-            DateTime enrollmentDate,
-            bool isPaid,
-            string paymentMethod = "LoadedFromDB")
-        {
-            Student = student;
-            Course = course;
-            EnrollmentDate = enrollmentDate;
-            IsPaid = isPaid;
-            PaymentMethod = paymentMethod;
-        }
+    public Enrollments(Student student, Courses course, DateTime enrollmentDate, bool isPaid, int enrollmentId = 0, string paymentMethod = "LoadedFromDB")
+    {
+        Student = student;
+        Course = course;
+        EnrollmentDate = enrollmentDate;
+        IsPaid = isPaid;
+        EnrollmentId = enrollmentId; // assign here
+        PaymentMethod = paymentMethod;
     }
 }

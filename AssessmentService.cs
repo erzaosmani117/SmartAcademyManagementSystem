@@ -46,6 +46,12 @@ namespace SmartAcademyManagementSystem
             }
         }
 
+
+        public static Assessments GetAssessmentById(int id)
+        {
+            return Assessments.Find(a => a.AssessmentId == id);
+        }
+
         // Get assessments for a specific course (load from DB)
         public static List<Assessments> GetAssessmentsByCourse(Courses course)
         {

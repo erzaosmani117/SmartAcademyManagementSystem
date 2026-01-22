@@ -6,26 +6,33 @@ namespace SmartAcademyManagementSystem.DataAccess
 {
     class EnrollmentRepository
     {
-        // Add a new enrollment
-        public void AddEnrollment(int studentId, int courseId)
+        /// <summary>
+        /// Add a new enrollment and return its enrollment_id.
+        /// </summary>
+        public int AddEnrollmentAndGetId(int studentId, int courseId)
         {
+            int enrollmentId = 0;
+
             try
             {
-                string query = @"INSERT INTO Enrollments
-                                 (student_id, course_id, enrollment_date)
-                                 VALUES (@studentId, @courseId, @enrollmentDate)
-                                 ON CONFLICT (student_id, course_id) DO NOTHING;";
+                string query = @"
+                    INSERT INTO Enrollments (student_id, course_id, enrollment_date)
+                    VALUES (@studentId, @courseId, @enrollmentDate)
+                    ON CONFLICT (student_id, course_id) DO NOTHING
+                    RETURNING id AS enrollment_id;"; // alias id to enrollment_id
 
-                using (NpgsqlConnection conn = DatabaseConnection.GetConnection())
+                using (var conn = DatabaseConnection.GetConnection())
                 {
                     conn.Open();
-                    using (NpgsqlCommand cmd = new NpgsqlCommand(query, conn))
+                    using (var cmd = new NpgsqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("studentId", studentId);
                         cmd.Parameters.AddWithValue("courseId", courseId);
                         cmd.Parameters.AddWithValue("enrollmentDate", DateTime.Now.Date);
 
-                        cmd.ExecuteNonQuery();
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                            enrollmentId = Convert.ToInt32(result);
                     }
                 }
             }
@@ -33,35 +40,48 @@ namespace SmartAcademyManagementSystem.DataAccess
             {
                 Console.WriteLine($"Error adding enrollment for student {studentId} in course {courseId}: {ex.Message}");
             }
+
+            return enrollmentId;
         }
 
-        public List<int> GetCourseIdsByStudent(int studentId)
+        /// <summary>
+        /// Get all enrollments for a student (enrollment_id → course_id)
+        /// </summary>
+        public Dictionary<int, int> GetEnrollmentsByStudent(int studentId)
         {
-            List<int> courseIds = new List<int>();
+            var enrollments = new Dictionary<int, int>();
 
-            string query = @"SELECT course_id FROM Enrollments WHERE student_id = @studentId";
-
-            using (var conn = DatabaseConnection.GetConnection())
+            try
             {
-                conn.Open();
-                using (var cmd = new NpgsqlCommand(query, conn))
+                string query = @"SELECT id AS enrollment_id, course_id FROM Enrollments WHERE student_id = @studentId";
+
+                using (var conn = DatabaseConnection.GetConnection())
                 {
-                    cmd.Parameters.AddWithValue("studentId", studentId);
-                    using (var reader = cmd.ExecuteReader())
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(query, conn))
                     {
-                        while (reader.Read())
+                        cmd.Parameters.AddWithValue("studentId", studentId);
+                        using (var reader = cmd.ExecuteReader())
                         {
-                            courseIds.Add(Convert.ToInt32(reader["course_id"]));
+                            while (reader.Read())
+                            {
+                                int enrollmentId = Convert.ToInt32(reader["enrollment_id"]);
+                                int courseId = Convert.ToInt32(reader["course_id"]);
+                                enrollments[enrollmentId] = courseId;
+                            }
                         }
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving enrollments for student {studentId}: {ex.Message}");
+            }
 
-            return courseIds;
+            return enrollments;
         }
 
-
-        // Get all students enrolled in a course
+        // Optional: get all students in a course (enrollment_id → student info)
         public Dictionary<int, (int studentId, string firstName, string lastName)> GetEnrollmentsByCourse(int courseId)
         {
             var result = new Dictionary<int, (int, string, string)>();
@@ -69,10 +89,10 @@ namespace SmartAcademyManagementSystem.DataAccess
             try
             {
                 string query = @"
-                    SELECT e.id AS enrollment_id, u.id AS student_id, u.first_name, u.last_name
+                    SELECT e.id AS enrollment_id, s.student_id, u.first_name, u.last_name
                     FROM Enrollments e
-                    JOIN Students s ON e.student_id = s.id
-                    JOIN Users u ON s.id = u.id
+                    JOIN Students s ON e.student_id = s.student_id
+                    JOIN Users u ON s.user_id = u.id
                     WHERE e.course_id = @courseId";
 
                 using (var conn = DatabaseConnection.GetConnection())
