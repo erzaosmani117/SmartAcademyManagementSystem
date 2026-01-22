@@ -88,6 +88,9 @@ namespace SmartAcademyManagementSystem.DataAccess
         /// <summary>
         /// Get all students enrolled in a course (id → student info)
         /// </summary>
+        /// <summary>
+        /// Get all students enrolled in a course (enrollment_id → student info)
+        /// </summary>
         public Dictionary<int, (int studentId, string firstName, string lastName)> GetEnrollmentsByCourse(int courseId)
         {
             var result = new Dictionary<int, (int, string, string)>();
@@ -95,11 +98,15 @@ namespace SmartAcademyManagementSystem.DataAccess
             try
             {
                 string query = @"
-                    SELECT e.id, s.student_id, u.first_name, u.last_name
-                    FROM Enrollments e
-                    JOIN Students s ON e.student_id = s.student_id
-                    JOIN Users u ON s.student_id = u.user_id
-                    WHERE e.course_id = @courseId;"; // <-- id
+            SELECT 
+                e.id AS enrollment_id,       -- unique name for enrollment id
+                s.id AS student_id,          -- unique name for student id
+                u.first_name,
+                u.last_name
+            FROM Enrollments e
+            JOIN Students s ON e.student_id = s.id
+            JOIN Users u ON s.id = u.id
+            WHERE e.course_id = @courseId;";
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -112,7 +119,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                         {
                             while (reader.Read())
                             {
-                                int enrollmentId = Convert.ToInt32(reader["id"]); // <-- id
+                                int enrollmentId = Convert.ToInt32(reader["enrollment_id"]);
                                 int studentId = Convert.ToInt32(reader["student_id"]);
                                 string firstName = reader["first_name"].ToString();
                                 string lastName = reader["last_name"].ToString();
@@ -130,5 +137,6 @@ namespace SmartAcademyManagementSystem.DataAccess
 
             return result;
         }
+
     }
 }
