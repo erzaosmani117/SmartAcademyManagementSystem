@@ -91,11 +91,6 @@ namespace SmartAcademyManagementSystem.DataAccess
             {
                 Console.WriteLine($"Database error while fetching course by ID: {ex.Message}");
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Unexpected error while fetching course by ID: {ex.Message}");
-            }
-
             return course;
         }
 

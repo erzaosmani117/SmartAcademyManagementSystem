@@ -18,7 +18,7 @@ namespace SmartAcademyManagementSystem
             FirstName = firstName;
             LastName = lastName;
             SetEmail(email);
-            SetPassword(password); // now just stores the plain password
+            SetPassword(password); // stores the plain password
             Role = role;
             IsActive = true;
         }
@@ -38,7 +38,6 @@ namespace SmartAcademyManagementSystem
             return Password == inputPassword; // plain comparison
         }
 
-        // Remove hash getters and static verify
         public string GetPassword() => Password;
 
         protected void SetEmail(string email)

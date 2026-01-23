@@ -72,12 +72,12 @@ namespace SmartAcademyManagementSystem
                 CourseRepository repo = new CourseRepository();
                 repo.AddCourse(title, price);
 
-                Console.WriteLine($"✅ Course '{title}' created successfully!");
+                Console.WriteLine($"Course '{title}' created successfully!");
                 Console.ReadKey();
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"⚠️ Failed to create course: {ex.Message}");
+                Console.WriteLine($"Failed to create course: {ex.Message}");
                 Console.ReadKey();
             }
         }

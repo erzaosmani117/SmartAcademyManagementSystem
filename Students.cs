@@ -140,6 +140,7 @@ namespace SmartAcademyManagementSystem
                 {
                     foreach (var kvp in enrollment.Grades)
                     {
+                         //kvp - key value pair
                         // kvp.Key = Assessment object
                         Console.WriteLine($"  Assessment: {kvp.Key.Title} | Score: {kvp.Value} / {kvp.Key.MaxScore}");
                     }

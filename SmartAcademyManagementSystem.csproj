@@ -91,7 +91,6 @@
     <Compile Include="Admin.cs" />
     <Compile Include="Assessments.cs" />
     <Compile Include="AssessmentService.cs" />
-    <Compile Include="Classes.cs" />
     <Compile Include="Courses.cs" />
     <Compile Include="CourseService.cs" />
     <Compile Include="DataAccess\AssessmentRepository.cs" />

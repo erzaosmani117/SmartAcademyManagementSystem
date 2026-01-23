@@ -7,8 +7,8 @@ class Assessments
     public Courses Course { get; private set; }
     public string Title { get; private set; }
     public int MaxScore { get; private set; }
-    public decimal WeightPercentage { get; set; }   // ✅ decimal
-    public string Type { get; private set; }        // ✅ add type
+    public decimal WeightPercentage { get; set; }   
+    public string Type { get; private set; }       
     public DateTime AssessmentDate { get; private set; }
 
     public Assessments(int id, Courses course, string title, int maxScore, decimal weightPercentage, DateTime assessmentDate, string type)

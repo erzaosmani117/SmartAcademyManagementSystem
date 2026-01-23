@@ -11,7 +11,6 @@ namespace SmartAcademyManagementSystem.DataAccess
         public List<Users> GetAllUsers()
         {
             List<Users> users = new List<Users>();
-
             try
             {
                 using (var conn = DatabaseConnection.GetConnection())
@@ -27,9 +26,10 @@ namespace SmartAcademyManagementSystem.DataAccess
                             try
                             {
                                 string role = reader["role"].ToString().ToLower();
+                                //make user null at first so it does not point at any object yet, later bases on type it can be student, instructor, admin
                                 Users user = null;
 
-                                string password = reader["password"].ToString(); // plain text
+                                string password = reader["password"].ToString(); 
 
                                 if (role == "student")
                                 {
@@ -38,7 +38,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        password, // pass plain text
+                                        password, 
                                         null, // load from Students table if needed
                                         null,
                                         DateTime.Now
@@ -51,7 +51,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        password, // plain text
+                                        password, 
                                         null,
                                         DateTime.Now,
                                         "",
@@ -65,10 +65,9 @@ namespace SmartAcademyManagementSystem.DataAccess
                                         reader["first_name"].ToString(),
                                         reader["last_name"].ToString(),
                                         reader["email"].ToString(),
-                                        password // plain text
+                                        password 
                                     );
                                 }
-
                                 if (user != null)
                                     users.Add(user);
                             }
@@ -84,7 +83,6 @@ namespace SmartAcademyManagementSystem.DataAccess
             {
                 Console.WriteLine($"Error connecting to DB or fetching users: {ex.Message}");
             }
-
             return users;
         }
 
@@ -110,7 +108,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                         cmd.Parameters.AddWithValue("last_name", user.LastName);
                         cmd.Parameters.AddWithValue("gender", user is Student ? "F" : "M");
                         cmd.Parameters.AddWithValue("email", user.Email);
-                        cmd.Parameters.AddWithValue("password", user.Password); // plain text
+                        cmd.Parameters.AddWithValue("password", user.Password); 
                         cmd.Parameters.AddWithValue("phone_number", "+111000000"); // placeholder
                         cmd.Parameters.AddWithValue("role", user.Role.ToLower());
 
@@ -120,6 +118,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                     // Insert into specialized tables
                     if (user.Role.ToLower() == "student")
                     {
+                        //Student inherits from User
                         Student s = user as Student;
                         string studentQuery = @"INSERT INTO Students
                                                 (id, address, birth_date, enrollment_date, status)
@@ -128,9 +127,12 @@ namespace SmartAcademyManagementSystem.DataAccess
                         using (var cmd = new NpgsqlCommand(studentQuery, conn))
                         {
                             cmd.Parameters.AddWithValue("id", userId);
+                            //if address is null, store NULL in database.
                             cmd.Parameters.AddWithValue("address", s.Address ?? (object)DBNull.Value);
+                            //if birth date exists, store it; otherwise store NULL.
                             cmd.Parameters.AddWithValue("birth_date", s.BirthDate.HasValue ? (object)s.BirthDate.Value : DBNull.Value);
                             cmd.Parameters.AddWithValue("enrollment_date", s.EnrollmentDate);
+                            //if status is null, default to "active"
                             cmd.Parameters.AddWithValue("status", s.Status ?? "active");
                             cmd.ExecuteNonQuery();
                         }
@@ -152,7 +154,6 @@ namespace SmartAcademyManagementSystem.DataAccess
                             cmd.ExecuteNonQuery();
                         }
                     }
-                    // Admins do not need a separate table
                 }
             }
             catch (Exception ex)
@@ -270,7 +271,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                                             reader["last_name"].ToString(),
                                             reader["email"].ToString(),
                                             reader["password"].ToString(),
-                                            "", // address (optional here)
+                                            "", // address (optional)
                                             null, // birthDate
                                             DateTime.Now // enrollmentDate placeholder
                                         );

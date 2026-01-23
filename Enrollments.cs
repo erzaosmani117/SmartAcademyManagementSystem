@@ -4,8 +4,7 @@ using System;
 
 class Enrollments
 {
-    public int Id { get; set; }  // changed from EnrollmentId
-
+    public int Id { get; set; }  
     public Student Student { get; set; }
     public Courses Course { get; set; }
     public DateTime EnrollmentDate { get; set; }
@@ -22,14 +21,13 @@ class Enrollments
         EnrollmentDate = DateTime.Now;
         IsPaid = true;
     }
-
-    public Enrollments(Student student, Courses course, DateTime enrollmentDate, bool isPaid, int id = 0, string paymentMethod = "LoadedFromDB")
-    {
-        Student = student;
-        Course = course;
-        EnrollmentDate = enrollmentDate;
-        IsPaid = isPaid;
-        Id = id; // assign here
-        PaymentMethod = paymentMethod;
-    }
+    //public Enrollments(Student student, Courses course, DateTime enrollmentDate, bool isPaid, int id = 0, string paymentMethod = "LoadedFromDB")
+    //{
+    //    Student = student;
+    //    Course = course;
+    //    EnrollmentDate = enrollmentDate;
+    //    IsPaid = isPaid;
+    //    Id = id; // assign here
+    //    PaymentMethod = paymentMethod;
+    //}
 }

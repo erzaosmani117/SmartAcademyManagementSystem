@@ -6,9 +6,7 @@ namespace SmartAcademyManagementSystem.DataAccess
 {
     class EnrollmentRepository
     {
-        /// <summary>
         /// Add a new enrollment and return its id.
-        /// </summary>
         public int AddEnrollmentAndGetId(int studentId, int courseId)
         {
             int enrollmentId = 0;
@@ -19,7 +17,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                     INSERT INTO Enrollments (student_id, course_id, enrollment_date)
                     VALUES (@studentId, @courseId, @enrollmentDate)
                     ON CONFLICT (student_id, course_id) DO NOTHING
-                    RETURNING id;"; // <-- changed to id
+                    RETURNING id;";
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -43,10 +41,8 @@ namespace SmartAcademyManagementSystem.DataAccess
 
             return enrollmentId;
         }
-
-        /// <summary>
         /// Get all enrollments for a student (id → course_id)
-        /// </summary>
+
         public Dictionary<int, int> GetEnrollmentsByStudent(int studentId)
         {
             var enrollments = new Dictionary<int, int>();
@@ -56,7 +52,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                 string query = @"
                     SELECT e.id, e.course_id
                     FROM Enrollments e
-                    WHERE e.student_id = @studentId;"; // <-- id
+                    WHERE e.student_id = @studentId;"; 
 
                 using (var conn = DatabaseConnection.GetConnection())
                 {
@@ -69,7 +65,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                         {
                             while (reader.Read())
                             {
-                                int enrollmentId = Convert.ToInt32(reader["id"]); // <-- id
+                                int enrollmentId = Convert.ToInt32(reader["id"]); 
                                 int courseId = Convert.ToInt32(reader["course_id"]);
                                 enrollments[enrollmentId] = courseId;
                             }
@@ -84,13 +80,8 @@ namespace SmartAcademyManagementSystem.DataAccess
 
             return enrollments;
         }
-
-        /// <summary>
-        /// Get all students enrolled in a course (id → student info)
-        /// </summary>
-        /// <summary>
-        /// Get all students enrolled in a course (enrollment_id → student info)
-        /// </summary>
+        /// Get all students enrolled in a course (id - student info)
+        /// Get all students enrolled in a course (enrollment_id - student info)
         public Dictionary<int, (int studentId, string firstName, string lastName)> GetEnrollmentsByCourse(int courseId)
         {
             var result = new Dictionary<int, (int, string, string)>();
@@ -98,11 +89,7 @@ namespace SmartAcademyManagementSystem.DataAccess
             try
             {
                 string query = @"
-            SELECT 
-                e.id AS enrollment_id,       -- unique name for enrollment id
-                s.id AS student_id,          -- unique name for student id
-                u.first_name,
-                u.last_name
+            SELECT  e.id AS enrollment_id, s.id AS student_id, u.first_name, u.last_name
             FROM Enrollments e
             JOIN Students s ON e.student_id = s.id
             JOIN Users u ON s.id = u.id
@@ -134,9 +121,7 @@ namespace SmartAcademyManagementSystem.DataAccess
             {
                 Console.WriteLine($"Error retrieving enrollments for course {courseId}: {ex.Message}");
             }
-
             return result;
         }
-
     }
 }

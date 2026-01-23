@@ -5,7 +5,7 @@ namespace SmartAcademyManagementSystem
 {
     class Grades
     {
-        public int Id { get; set; }  // matches the database column 'id'
+        public int Id { get; set; }  
         public Enrollments Enrollment { get; set; }
         public Assessments Assessment { get; set; }
         public int? Score { get; set; }  // nullable

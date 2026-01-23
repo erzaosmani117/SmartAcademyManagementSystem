@@ -10,9 +10,9 @@ namespace SmartAcademyManagementSystem
     {
         public static List<Users> users = new List<Users>();
         static int nextUserId = 1;
-
         static void Main(string[] args)
         {
+            //Set console to support UTF-8 for emojis
             Console.OutputEncoding = Encoding.UTF8;
             bool running = true;
 
@@ -84,14 +84,13 @@ namespace SmartAcademyManagementSystem
                     int index = 1;
                     foreach (var course in courses)
                     {
-                        //Console.Write($"{index}. ");
                         course.ShowDetails();
                         index++;
                     }
                 }
 
                 Console.WriteLine("\nPress any key to return...");
-                Console.ReadKey(); // <- this makes it stay on screen
+                Console.ReadKey(); //this makes it stay on screen
             }
             catch (Exception ex)
             {
@@ -329,7 +328,6 @@ namespace SmartAcademyManagementSystem
             }
         }
 
-
         static void Login()
         {
             try
@@ -361,7 +359,7 @@ namespace SmartAcademyManagementSystem
                 Console.WriteLine($"Welcome {loggedInUser.FirstName}!");
                 Console.ReadKey();
 
-                // POLYMORPHISM HAPPENS HERE
+                // POLYMORPHISM 
                 loggedInUser.ShowMenu();
             }
             catch (Exception ex)

@@ -7,10 +7,7 @@ using System.Linq;
 static class EnrollmentService
 {
     public static readonly List<Enrollments> AllEnrollments = new List<Enrollments>();
-
-    /// <summary>
     /// Enroll a student in a course and save to database.
-    /// </summary>
     public static void Enroll(Student student)
     {
         try
@@ -32,7 +29,7 @@ static class EnrollmentService
                 Console.ReadKey();
                 return;
             }
-
+                                                           
             bool alreadyEnrolled = student.Enrollments.Any(e => e.Course.CourseId == course.CourseId);
             if (alreadyEnrolled)
             {
@@ -56,7 +53,7 @@ static class EnrollmentService
 
             Enrollments enrollment = new Enrollments(student, course, paymentMethod)
             {
-                Id = enrollmentId // <-- assign Id, not EnrollmentId
+                Id = enrollmentId 
             };
 
             AllEnrollments.Add(enrollment);
@@ -72,16 +69,18 @@ static class EnrollmentService
         }
     }
 
-    /// <summary>
     /// Load all enrollments and grades for a student from database.
-    /// </summary>
+   
     public static void LoadStudentEnrollments(Student student)
     {
         try
         {
+            //Creates an instance of EnrollmentRepository
             EnrollmentRepository enrollmentRepo = new EnrollmentRepository();
+            //get all enrollments of a student from database
             var enrollmentRecords = enrollmentRepo.GetEnrollmentsByStudent(student.UserId);
 
+            //clear old data
             student.Enrollments.Clear();
             GradeRepository gradeRepo = new GradeRepository();
 
@@ -90,14 +89,17 @@ static class EnrollmentService
                 int enrollmentId = record.Key;
                 int courseId = record.Value;
 
+                //load course 
                 Courses course = CourseService.GetCourseById(courseId);
                 if (course == null) continue;
 
+                //create an enrollment object
                 var enrollment = new Enrollments(student, course, "LoadedFromDB")
                 {
-                    Id = enrollmentId // <-- assign Id
+                    Id = enrollmentId 
                 };
 
+                //load all grades for that enrollment
                 var gradesFromDB = gradeRepo.GetGradesByEnrollment(enrollmentId);
 
                 foreach (var g in gradesFromDB)
@@ -106,6 +108,7 @@ static class EnrollmentService
                         enrollment.Grades[g.Assessment] = (int)g.Score;
                 }
 
+                //store everything in a student object
                 student.Enrollments.Add(enrollment);
 
                 if (!EnrollmentService.AllEnrollments.Exists(e => e.Student == student && e.Course.CourseId == course.CourseId))

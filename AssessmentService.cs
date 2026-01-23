@@ -60,7 +60,6 @@ namespace SmartAcademyManagementSystem
                 AssessmentRepository repo = new AssessmentRepository();
                 List<Assessments> list = repo.GetAssessmentsByCourse(course.CourseId);
 
-                // Optional: update memory cache for this course
                 foreach (var a in list)
                 {
                     if (!Assessments.Exists(x => x.AssessmentId == a.AssessmentId))

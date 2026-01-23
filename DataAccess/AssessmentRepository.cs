@@ -36,7 +36,7 @@ namespace SmartAcademyManagementSystem.DataAccess
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error adding assessment: {ex.Message}");
+                Console.WriteLine($" Error adding assessment: {ex.Message}");
                 return -1;
             }
         }

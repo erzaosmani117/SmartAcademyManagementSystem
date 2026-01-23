@@ -6,9 +6,7 @@ namespace SmartAcademyManagementSystem.DataAccess
 {
     class GradeRepository
     {
-        /// <summary>
         /// Add or update a grade for a student in an assessment.
-        /// </summary>
         public void AddOrUpdateGrade(int enrollmentId, int assessmentId, int? score)
         {
             try
@@ -38,10 +36,7 @@ namespace SmartAcademyManagementSystem.DataAccess
                 Console.WriteLine($"Error saving grade: {ex.Message}");
             }
         }
-
-        /// <summary>
         /// Get all grades for a specific enrollment.
-        /// </summary>
         public List<Grades> GetGradesByEnrollment(int enrollmentId)
         {
             var grades = new List<Grades>();
@@ -68,30 +63,30 @@ namespace SmartAcademyManagementSystem.DataAccess
                             {
                                 // Build Assessment object using constructor
                                 var assessment = new Assessments(
-                                       Convert.ToInt32(reader["assessment_id"]),                  // id
-    null,                                                      // Course object (link later if needed)
-    reader["title"].ToString(),                                 // title
-    Convert.ToInt32(reader["max_score"]),                       // maxScore
-    reader["weight_percentage"] == DBNull.Value
-        ? 0
-        : Convert.ToDecimal(reader["weight_percentage"]),      // WeightPercentage
-    reader["assessment_date"] == DBNull.Value
-        ? DateTime.Now.Date
-        : Convert.ToDateTime(reader["assessment_date"]),       // AssessmentDate
-    reader["type"] == DBNull.Value
-        ? "Unknown"
-        : reader["type"].ToString() // assessmentDate
+                                       Convert.ToInt32(reader["assessment_id"]),                
+                                       null,                             // Course object 
+                                       reader["title"].ToString(),               
+                                       Convert.ToInt32(reader["max_score"]),        
+                                       reader["weight_percentage"] == DBNull.Value
+                                           ? 0
+                                      : Convert.ToDecimal(reader["weight_percentage"]),  
+                                       reader["assessment_date"] == DBNull.Value
+                                       ? DateTime.Now.Date
+                                     : Convert.ToDateTime(reader["assessment_date"]),  
+                                      reader["type"] == DBNull.Value
+                                       ? "Unknown"
+                                      : reader["type"].ToString() 
                                 );
 
-                                // Build Enrollment placeholder (we can fill Enrollment object later)
+                                // Build Enrollment placeholder 
                                 var enrollment = new Enrollments(null, null, "LoadedFromDB")
                                 {
-                                    Id = enrollmentId // match your Enrollments class property
+                                    Id = enrollmentId 
                                 };
 
                                 // Build Grade object
                                 var grade = new Grades(
-                                    Convert.ToInt32(reader["grade_id"]), // grade id
+                                    Convert.ToInt32(reader["grade_id"]), 
                                     enrollment,
                                     assessment,
                                     reader["score"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["score"]),
